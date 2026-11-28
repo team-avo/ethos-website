@@ -10,7 +10,7 @@ import {
   pageCount,
 } from '@/lib/posts';
 
-const base = process.env.NEXT_PUBLIC_SITE_URL ?? business.url;
+const base = process.env.NEXT_PUBLIC_SITE_URL || business.url;
 
 // Top-level pages (all with trailing slashes, matching the live site).
 const staticPaths = [

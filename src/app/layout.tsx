@@ -18,7 +18,11 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+// Canonical origin for metadataBase (canonical tags, OpenGraph URLs). Falls back to
+// the production domain, never localhost, so an unset env var can't leak
+// `http://localhost:3000` canonicals into a deployed build. Same fallback as
+// sitemap.ts and robots.ts.
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || business.url;
 // Live GTM container id. Unset on preview so preview traffic stays out of
 // analytics; set NEXT_PUBLIC_GTM_ID=GTM-PC8G46L8 at go-live (see .env.example).
 const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
