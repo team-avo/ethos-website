@@ -1,73 +1,72 @@
 # Ethos Recovery — website
 
-A static Next.js rebuild of **ethosrecovery.com**, migrated off WordPress and
-deployed on Vercel. Faithful reproduction of the live site: all pages, the full
-blog (175 posts + category/tag archives), team pages, the three interactive
-pages, and the 91 legacy redirects.
+An exact, static copy of **ethosrecovery.com** (WordPress) built with Next.js and
+hosted on Vercel: the same design, text, URLs and behaviour.
 
-## Stack
+## How it works
 
-- **Next.js 16** (App Router, Turbopack) + **React 19**, `cacheComponents` on.
-- **Tailwind CSS 4** via `@tailwindcss/turbopack` (tokens in `src/app/globals.css`).
-- Fully static: every route is prerendered at build time. No database, no CMS.
-- `trailingSlash: true` to match the WordPress URL scheme.
+- **Next.js 16** (App Router) + **React 19**. Every page is prerendered at build time.
+  The only server code is `src/app/api/scorecard/route.ts` (see Environment).
+- **Styles are the live site's own CSS**, copied unmodified into `src/styles/live/`.
+  There is no Tailwind build, although the classes look like Tailwind's: they come from
+  the theme's compiled stylesheet. To style something new, reuse classes that exist
+  there or write plain CSS in `src/app/globals.css`.
+- **No web font.** Like the live site, text uses Inter if the visitor has it installed
+  and the system font otherwise.
+- **Links are plain `<a>` tags** on purpose: pages cross-fade with the browser's
+  `@view-transition`, and scripts inside page bodies run, only on full page loads.
+- `/wp-content/uploads/*` is served from `public/images/wp/*`, so old media links work.
 
-## Content model
+## Where things are
 
-Content is **generated from the WordPress export** in `../arh-agent-docs/wordpress-export/`
-by the scripts in `scripts/`, into `src/content/*.json` (git-committed):
-
-| Script | Produces |
+| What | Where |
 |---|---|
-| `scripts/gen-redirects.py` | `src/data/redirects.ts` (91 legacy 301s) |
-| `scripts/gen-team.py` | `src/data/team.ts` (7 members, bios + roles) |
-| `scripts/gen-blog.py` | `src/content/posts-*.json`, `taxonomies.json` + image manifest |
-| `scripts/gen-pages.py` | `src/content/pages-*.json` (ported page bodies) |
-| `scripts/download-media.py` | downloads all referenced images + the eBook PDF into `public/` |
+| Header, menus, footer, call bar | `src/components/layout/`, menu items in `src/data/nav.ts` |
+| Home page | `src/app/page.tsx`, text in `src/data/{programs,partners,testimonials}.ts` |
+| Phone, address, map | `src/data/business.ts` |
+| Contact, 404 | `src/app/contact/page.tsx`, `src/app/not-found.tsx` |
+| All other pages | `src/content/pages.json`, rendered by `src/components/templates/StandardPage.tsx` |
+| Articles | `src/content/posts-full.json` (text), `posts-index.json` (cards), `src/app/post/[slug]/` |
+| Blog, category and tag lists | `src/content/listings.json` (order of posts), `src/components/templates/ListingPage.tsx` |
+| Team profiles | `src/content/team.json`, `src/app/team/[slug]/` |
+| Titles, descriptions, structured data | `src/content/heads.json` |
+| Redirects from old URLs | `src/data/redirects.ts` |
 
-Re-run them (from this directory) after refreshing the export:
+## Regenerating content from WordPress
+
+Content comes from captured pages in `../arh-agent-docs/wordpress-export/live/`.
+To refresh it while WordPress is still running, delete that folder, run
+`python3 -I crawl_live.py` next to it, then from this directory:
 
 ```bash
-python3 -I scripts/gen-redirects.py
-python3 -I scripts/gen-team.py
-python3 -I scripts/gen-blog.py
-python3 -I scripts/gen-pages.py
-python3 -I scripts/download-media.py   # ~49 MB into public/
+python3 -I scripts/gen-css.py          # src/styles/live, public/styles
+python3 -I scripts/gen-content.py      # src/content
+python3 -I scripts/download-media.py   # public/images/wp
+python3 -I scripts/gen-redirects.py    # src/data/redirects.ts
 ```
 
-## Routes
-
-- Pages: `/`, programs, guides, partners, support, legal, `/contact/`, `/outcomes/`,
-  `/meet-our-team/`, and the three interactive pages.
-- Blog: `/blog/`, `/blog/page/[n]/`, `/post/[slug]/`,
-  `/post/category/[slug]/(page/[n]/)`, `/post/tag/[slug]/(page/[n]/)`.
-- Team: `/team/[slug]/`.
-
-Bespoke React pages: home, `/outcomes/`, `/contact/`, `/meet-our-team/`, blog.
-The remaining content pages render their WordPress body HTML (`.prose-ethos .wp-body`).
-The three interactive pages render their self-contained HTML + run their inline
-scripts client-side via `RawHtml`.
+This overwrites manual edits in `src/content/`. Once the domain has moved off
+WordPress, edit those files directly instead.
 
 ## Commands
 
 ```bash
 npm ci
-npm run dev      # Turbopack dev server on :3000
-npm run build    # static build (~266 pages)
+npm run dev      # dev server on :3000
+npm run build
 npm start        # serve the production build
 npm run lint
 ```
 
 ## Environment
 
-- `NEXT_PUBLIC_SITE_URL` — canonical origin (preview URL first, real domain at go-live).
-- `NEXT_PUBLIC_GTM_ID` — Google Tag Manager id. **Leave unset on preview.** Set to
-  `GTM-PC8G46L8` at go-live.
+| Variable | Purpose |
+|---|---|
+| `GHL_SCORECARD_WEBHOOK_URL` | GoHighLevel inbound webhook for the checklist's "email me my results" form. Without it, visitors still see their results, but the lead isn't sent. |
+| `NEXT_PUBLIC_GTM_ID` | Google Tag Manager. Leave unset until go-live, then `GTM-PC8G46L8`. |
+| `NEXT_PUBLIC_SITE_URL` | Only to override the default `https://www.ethosrecovery.com`. |
 
-## Deploy / go-live
+## Go-live
 
-See **[SETUP-WALKTHROUGH.md](./SETUP-WALKTHROUGH.md)** for step-by-step Vercel import
-and go-live instructions.
-
-> The site ships with `robots: { index: false }` (layout) and a disallow-all
-> `robots.ts` — it stays non-indexable until the go-live switches are flipped.
+See [SETUP-WALKTHROUGH.md](./SETUP-WALKTHROUGH.md). The site is hidden from search
+engines (`robots` in `src/app/layout.tsx` and `src/app/robots.ts`) until then.

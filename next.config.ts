@@ -2,15 +2,21 @@ import type { NextConfig } from "next";
 import { legacyRedirects } from "./src/data/redirects";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
   // Live WordPress URLs all end in a trailing slash (pages, /post/<slug>/,
   // archives, team). Match that so links and the 91 legacy redirects line up.
   trailingSlash: true,
   async redirects() {
-    // 91 legacy redirects ported from the WordPress Redirection plugin.
-    return legacyRedirects;
+    return [
+      // 91 legacy redirects ported from the WordPress Redirection plugin.
+      ...legacyRedirects,
+      // WordPress sends /page/1/ to the listing itself.
+      { source: "/blog/page/1/", destination: "/blog/", permanent: true },
+      {
+        source: "/post/:kind(category|tag)/:slug/page/1/",
+        destination: "/post/:kind/:slug/",
+        permanent: true,
+      },
+    ];
   },
   async rewrites() {
     // Old WordPress media URLs keep working (Google Images, links from other sites).

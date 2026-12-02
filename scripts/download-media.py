@@ -25,7 +25,7 @@ if os.path.exists(manifest_path):
 # Extra fixed assets not captured by body-image scanning.
 EXTRA = {
     "https://www.ethosrecovery.com/wp-content/uploads/2026/01/Ethos-Guide-To-Sober-Living.pdf":
-        "public/uploads/2026/01/Ethos-Guide-To-Sober-Living.pdf",
+        "public/images/wp/2026/01/Ethos-Guide-To-Sober-Living.pdf",
 }
 manifest.update(EXTRA)
 

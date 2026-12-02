@@ -1,16 +1,17 @@
-import type { Metadata } from 'next';
-import { InteractivePage } from '@/components/sections/InteractivePage';
-import { getPage } from '@/lib/pages';
+import { ScorecardForm } from '@/components/ScorecardForm';
+import { StandardPage } from '@/components/templates/StandardPage';
+import { metadataFor } from '@/lib/head';
 
-const slug = 'sober-living-questions-checklist';
-const data = getPage(slug)!;
+export const metadata = metadataFor('/sober-living-questions-checklist/');
 
-export const metadata: Metadata = {
-  title: { absolute: data.seoTitle },
-  description: data.seoDescription || undefined,
-  alternates: { canonical: `/${slug}/` },
-};
-
-export default async function Page() {
-  return <InteractivePage slug={slug} />;
+export default function SoberLivingQuestionsChecklistPage() {
+  return (
+    <>
+      {/* 660 KB of Gravity Forms CSS: only this page needs it, so it stays out of the bundle. */}
+      {/* eslint-disable-next-line @next/next/no-css-tags */}
+      <link rel="stylesheet" href="/styles/gravity-forms.css" precedence="high" />
+      <StandardPage slug="sober-living-questions-checklist" />
+      <ScorecardForm />
+    </>
+  );
 }

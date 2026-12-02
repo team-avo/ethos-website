@@ -19,6 +19,9 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || business.url;
 // analytics; set NEXT_PUBLIC_GTM_ID=GTM-PC8G46L8 at go-live (see .env.example).
 const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
 
+// Pages are static; refresh them daily so the footer's copyright year stays current.
+export const revalidate = 86400;
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
@@ -45,6 +48,16 @@ export const metadata: Metadata = {
     follow: false,
   },
 };
+
+// WordPress shows emoji (including ™) as small images in browsers that lack the newest
+// emoji set. Same settings and scripts as the live site, served from public/scripts/wp.
+const emojiSettings = JSON.stringify({
+  baseUrl: 'https://s.w.org/images/core/emoji/17.0.2/72x72/',
+  ext: '.png',
+  svgUrl: 'https://s.w.org/images/core/emoji/17.0.2/svg/',
+  svgExt: '.svg',
+  source: { concatemoji: '/scripts/wp/emoji-release.js' },
+});
 
 // Pushes the live site's `lead_magnet_download` event for links marked data-lead-magnet.
 const leadMagnetTracking = `(function(){if(window.__ethosLM)return;window.__ethosLM=1;window.dataLayer=window.dataLayer||[];document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-lead-magnet]');if(!a)return;window.dataLayer.push({event:'lead_magnet_download',lead_magnet:a.getAttribute('data-lead-magnet'),method:a.getAttribute('data-lm-method')||'page_link',page_path:location.pathname});});})();`;
@@ -76,6 +89,12 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <Script id="lead-magnet-tracking" strategy="afterInteractive">
           {leadMagnetTracking}
         </Script>
+        <script
+          id="wp-emoji-settings"
+          type="application/json"
+          dangerouslySetInnerHTML={{ __html: emojiSettings }}
+        />
+        <Script src="/scripts/wp/emoji-loader.js" type="module" strategy="afterInteractive" />
         {/* CallRail phone-swap — loads async, no visual impact */}
         <Script
           src="https://cdn.callrail.com/companies/744125446/82cf8ae086c4fb91a656/12/swap.js"

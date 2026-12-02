@@ -33,7 +33,7 @@ From inside `ethos-website/`:
 ```bash
 # 1a. Sanity check: the build passes locally
 npm ci
-npm run build          # should end with "Generating static pages (266/266)"
+npm run build          # should end with "Generating static pages (275/275)"
 
 # 1b. Create a branch and commit everything (including generated content + images)
 git checkout -b migrate-to-vercel
@@ -54,7 +54,7 @@ Then open https://github.com/team-avo/ethos-website, and either:
 > **Note on size:** this commit includes ~49 MB of re-hosted images and a 36 MB
 > eBook PDF under `public/`. That's expected (the site is self-contained so the old
 > WordPress media can be shut off). If your team prefers not to store the big PDF in
-> git, you can instead upload `public/uploads/2026/01/Ethos-Guide-To-Sober-Living.pdf`
+> git, you can instead upload `public/images/wp/2026/01/Ethos-Guide-To-Sober-Living.pdf`
 > to Vercel Blob or another host and link it — but keeping it in git is simplest and
 > works fine.
 

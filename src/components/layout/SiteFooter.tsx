@@ -2,8 +2,7 @@ import { business } from '@/data/business';
 import { footerColumns } from '@/data/nav';
 
 /** Port of the live theme's lib/structure/footer (markup and classes unchanged). */
-export async function SiteFooter() {
-  'use cache';
+export function SiteFooter() {
   const year = new Date().getFullYear();
   const { address, phone } = business;
   return (

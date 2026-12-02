@@ -1,26 +1,8 @@
-import type { Metadata } from 'next';
-import { ArticlePage } from '@/components/sections/ArticlePage';
-import { getPage } from '@/lib/pages';
+import { StandardPage } from '@/components/templates/StandardPage';
+import { metadataFor } from '@/lib/head';
 
-const slug = 'terms-and-conditions';
-const data = getPage(slug)!;
+export const metadata = metadataFor('/terms-and-conditions/');
 
-export const metadata: Metadata = {
-  title: { absolute: data.seoTitle },
-  description: data.seoDescription || undefined,
-  alternates: { canonical: `/${slug}/` },
-};
-
-export default async function Page() {
-  'use cache';
-  return (
-    <ArticlePage
-      slug={slug}
-      showCta={false}
-      crumbs={[
-        { name: 'Home', href: '/' },
-        { name: data.title, href: `/${slug}/` },
-      ]}
-    />
-  );
+export default function TermsAndConditionsPage() {
+  return <StandardPage slug="terms-and-conditions" />;
 }
