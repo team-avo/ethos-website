@@ -1,16 +1,13 @@
 /**
  * Site navigation — mirrors the live WordPress menus (handbook §3.3).
  *
- * Primary menu (WP "Primary", 4 dropdowns + Home/Blog/Contact). "Flagship
- * Program" is both a link and a dropdown parent. The mobile drawer and the
- * footer columns are derived from / defined alongside this one source.
+ * Primary menu (WP "Primary", 4 dropdowns + Home/Blog/Contact). Dropdown parents
+ * are buttons, never links, on the live site. The mobile drawer uses the same list.
  */
 
 export type NavLink = { label: string; href: string };
 export type NavGroup = {
   label: string;
-  /** Optional: the group label itself links somewhere (e.g. Flagship Program). */
-  href?: string;
   items: NavLink[];
 };
 
@@ -26,7 +23,6 @@ export const primaryNav: Array<NavLink | NavGroup> = [
   },
   {
     label: 'Flagship Program',
-    href: '/ethos-flagship-program/',
     items: [
       { label: 'The Ethos Difference', href: '/the-ethos-difference/' },
       { label: 'Mental Health Support', href: '/mental-health-support/' },
@@ -47,7 +43,7 @@ export const primaryNav: Array<NavLink | NavGroup> = [
       { label: 'Sober Living Guide', href: '/sober-living-guide/' },
       { label: 'Long-Term Recovery', href: '/long-term-recovery-guide/' },
       { label: 'Interventions', href: '/interventions/' },
-      { label: "A Parent's Guide To Addiction", href: '/a-parents-guide-to-addiction/' },
+      { label: 'A Parent’s Guide To Addiction', href: '/a-parents-guide-to-addiction/' },
       { label: 'Adult Child Syndrome', href: '/post/adult-child-syndrome/' },
     ],
   },
@@ -86,7 +82,7 @@ export const footerColumns = [
       },
       { label: 'Long-Term Recovery', href: '/long-term-recovery-guide/' },
       { label: 'Interventions', href: '/interventions/' },
-      { label: "A Parent's Guide To Addiction", href: '/a-parents-guide-to-addiction/' },
+      { label: 'A Parent’s Guide To Addiction', href: '/a-parents-guide-to-addiction/' },
       { label: 'Blog', href: '/blog/' },
       { label: 'Get In Touch', href: '/contact/' },
       { label: 'Privacy Policy', href: '/privacy-policy/' },

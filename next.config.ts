@@ -12,13 +12,9 @@ const nextConfig: NextConfig = {
     // 91 legacy redirects ported from the WordPress Redirection plugin.
     return legacyRedirects;
   },
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
+  async rewrites() {
+    // Old WordPress media URLs keep working (Google Images, links from other sites).
+    return [{ source: "/wp-content/uploads/:path*", destination: "/images/wp/:path*" }];
   },
 };
 

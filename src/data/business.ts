@@ -29,14 +29,14 @@ export const business = {
     longitude: -118.39522,
   },
   heroImage: {
-    src: '/images/hero-poster.jpg',
+    src: '/images/wp/2026/02/hero_image-1.jpg',
     width: 1921,
     height: 1184,
-    alt: 'Men gathered in the Ethos Recovery community space',
+    alt: 'Hero image',
   },
   logo: {
-    src: '/images/ethos-logo.png',
-    alt: 'Ethos Recovery',
+    src: '/images/wp/2026/02/ethos_logo.png',
+    alt: 'Ethos Recovery | Sober Living Community in Los Angeles',
     width: 180,
     height: 48,
   },

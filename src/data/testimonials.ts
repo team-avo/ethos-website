@@ -1,10 +1,6 @@
-export type Testimonial = {
-  quote: string;
-  author: string;
-  stars: number;
-};
+/** Home page reviews, verbatim from the live site (reviewers' own wording and typos). */
+export type Testimonial = { quote: string; author: string; stars: number };
 
-// Verbatim from the live site (home.txt). Original wording kept intact.
 export const testimonials: readonly Testimonial[] = [
   {
     quote:
@@ -24,4 +20,4 @@ export const testimonials: readonly Testimonial[] = [
     author: 'Tyler V.',
     stars: 5,
   },
-] as const;
+];
