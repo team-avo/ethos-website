@@ -1,82 +1,83 @@
-import Image from 'next/image';
-import Link from 'next/link';
-import { Container } from '@/components/ui/Container';
+import { FlagshipIcon, PeerSupportIcon, ResidencesIcon } from '@/components/icons';
 import { business } from '@/data/business';
-import { callouts } from '@/data/programs';
+import { features } from '@/data/programs';
 
+const icons = {
+  flagship: FlagshipIcon,
+  'peer-support': PeerSupportIcon,
+  residences: ResidencesIcon,
+};
+
+/** Port of the live theme's front-page hero, with the three features inside it. */
 export function HomeHero() {
   return (
-    <section className="relative isolate overflow-hidden bg-primary">
-      {/* Hero background image */}
-      <div className="absolute inset-0 -z-20">
-        <Image
+    <section
+      data-label="hero/hero"
+      className="bg-primary desktop:grid desktop:grid-cols-1 desktop:grid-rows-1 desktop:h-[860px] overflow-hidden"
+    >
+      <div className="desktop:col-start-1 desktop:row-start-1 desktop:relative desktop:z-10 desktop:py-16 desktop:pl-32 desktop:self-start max-w-[60%] min-w-[50%] py-16 pl-6 text-white">
+        <h1 className="desktop:text-7xl text-5xl font-medium tracking-tight">
+          <span className="text-highlight">COMMUNITY</span>
+          <br />
+          IS OUR METHOD
+        </h1>
+        <p className="desktop:text-2xl mt-8 text-lg">
+          Building Character, Sustaining Recovery &amp; Resilience: Your Community Awaits.
+        </p>
+        <a
+          href="/the-ethos-difference/"
+          data-label="ui/link"
+          className="border-highlight hover:bg-highlight hover:text-primary mt-14 inline-block self-start rounded-full border-2 bg-transparent px-15 py-3 font-semibold text-white transition-[color,background-color] duration-300"
+        >
+          Learn More
+        </a>
+      </div>
+      <div className="desktop:col-start-1 desktop:row-start-1 desktop:h-full">
+        <img
           src={business.heroImage.src}
-          alt={business.heroImage.alt}
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover"
+          alt=""
+          aria-hidden="true"
+          className="h-full w-full object-cover object-right"
+          fetchPriority="high"
+          decoding="async"
         />
       </div>
-      <div
-        className="absolute inset-0 -z-10 bg-gradient-to-b from-primary/80 via-primary/70 to-primary/90"
-        aria-hidden="true"
-      />
-
-      <Container className="flex min-h-[70svh] flex-col justify-center py-20 lg:min-h-[860px]">
-        <div className="max-w-4xl">
-          <h1 className="text-4xl font-bold uppercase leading-tight text-white md:text-6xl lg:text-7xl">
-            Community is our method
-          </h1>
-          <p className="mt-6 max-w-2xl text-lg text-white/90 md:text-xl">
-            Building Character, Sustaining Recovery &amp; Resilience: Your
-            Community Awaits.
-          </p>
-          <div className="mt-8">
-            <Link
-              href="/the-ethos-difference/"
-              className="inline-flex items-center gap-2 rounded-full bg-cta px-6 py-3 text-sm font-semibold text-white transition hover:brightness-110"
-            >
-              Learn More
-            </Link>
+      <div className="desktop:col-start-1 desktop:row-start-1 desktop:relative desktop:z-10 desktop:self-end desktop:px-32 desktop:pb-16 px-6 pb-12">
+        <div data-label="front-page/features" className="w-full">
+          <div className="desktop:grid-cols-3 grid grid-cols-1 gap-8">
+            {features.map((feature) => {
+              const Icon = icons[feature.icon];
+              return (
+                <div key={feature.title} className="flex max-w-[65ch] flex-col">
+                  <div className="bg-cta flex size-12 items-center justify-center rounded-full">
+                    <Icon />
+                  </div>
+                  <h3 className="mt-8 text-2xl font-semibold text-white">{feature.title}</h3>
+                  <p className="text-muted mt-2 text-base">{feature.body}</p>
+                </div>
+              );
+            })}
           </div>
         </div>
-
-        {/* Three callouts inside the hero */}
-        <div className="mt-16 grid gap-8 lg:grid-cols-3">
-          {callouts.map((item) => (
-            <div
-              key={item.title}
-              className="rounded-2xl border border-white/10 bg-primary/40 p-6 backdrop-blur-sm"
-            >
-              <h3 className="text-xl font-semibold text-white md:text-2xl">
-                {item.title}
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-white/80">
-                {item.body}
-              </p>
-            </div>
-          ))}
-        </div>
-      </Container>
+      </div>
     </section>
   );
 }
 
 export function HeroVideoSection() {
   return (
-    <section className="bg-page border-y border-ink">
-      <Container className="py-16 md:py-20">
-        <div className="relative mx-auto aspect-video w-full max-w-5xl overflow-hidden rounded-2xl border border-ink bg-primary">
-          <iframe
-            src={`https://player.vimeo.com/video/${business.vimeoHeroId}?background=1&muted=1&autoplay=1&loop=1&title=0&byline=0&portrait=0`}
-            title="Ethos Recovery community"
-            allow="autoplay; fullscreen; picture-in-picture"
-            className="absolute inset-0 h-full w-full"
-            loading="lazy"
-          />
-        </div>
-      </Container>
+    <section data-label="front-page/video">
+      <div className="relative aspect-video w-full [&>iframe]:absolute [&>iframe]:inset-0 [&>iframe]:h-full [&>iframe]:w-full">
+        <iframe
+          title="Website Video - Horizontal"
+          src={`https://player.vimeo.com/video/${business.vimeoHeroId}?dnt=1&app_id=122963&muted=1&autoplay=1&title=0&byline=0&portrait=0&loop=1`}
+          allow="autoplay; fullscreen; picture-in-picture"
+          width="1920"
+          height="1080"
+          style={{ border: 0 }}
+          referrerPolicy="strict-origin-when-cross-origin"
+        />
+      </div>
     </section>
   );
 }

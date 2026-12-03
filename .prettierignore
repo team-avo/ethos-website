@@ -8,3 +8,8 @@ coverage
 package-lock.json
 pnpm-lock.yaml
 yarn.lock
+
+# generated or copied unmodified from the live site
+src/content
+src/styles/live
+public

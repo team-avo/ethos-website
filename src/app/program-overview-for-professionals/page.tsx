@@ -1,16 +1,8 @@
-import type { Metadata } from 'next';
-import { InteractivePage } from '@/components/sections/InteractivePage';
-import { getPage } from '@/lib/pages';
+import { StandardPage } from '@/components/templates/StandardPage';
+import { metadataFor } from '@/lib/head';
 
-const slug = 'program-overview-for-professionals';
-const data = getPage(slug)!;
+export const metadata = metadataFor('/program-overview-for-professionals/');
 
-export const metadata: Metadata = {
-  title: { absolute: data.seoTitle },
-  description: data.seoDescription || undefined,
-  alternates: { canonical: `/${slug}/` },
-};
-
-export default async function Page() {
-  return <InteractivePage slug={slug} />;
+export default function ProgramOverviewForProfessionalsPage() {
+  return <StandardPage slug="program-overview-for-professionals" />;
 }

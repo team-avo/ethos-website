@@ -1,42 +1,27 @@
-import type { Metadata } from 'next';
+import { PageShell } from '@/components/layout/PageShell';
 import { HomeHero, HeroVideoSection } from '@/components/sections/HomeHero';
-import { ProgramsGrid } from '@/components/sections/ProgramsGrid';
 import { LeadMagnet } from '@/components/sections/LeadMagnet';
 import { Partners } from '@/components/sections/Partners';
+import { ProgramsGrid } from '@/components/sections/ProgramsGrid';
 import { Testimonials } from '@/components/sections/Testimonials';
-import { CtaBanner } from '@/components/sections/CtaBanner';
-import { SchemaOrg } from '@/components/seo/SchemaOrg';
-import { business } from '@/data/business';
+import { metadataFor } from '@/lib/head';
 
-export const metadata: Metadata = {
-  title: `Sober Living for Men in Los Angeles | ${business.name}`,
-  description: business.description,
-  alternates: { canonical: '/' },
-};
+export const metadata = metadataFor('/');
 
-export default async function HomePage() {
-  'use cache';
+export default function HomePage() {
   return (
-    <>
-      <SchemaOrg
-        types={['LocalBusiness', 'WebSite']}
-        page={{
-          url: business.url,
-          title: `Sober Living for Men in Los Angeles | ${business.name}`,
-          description: business.description,
-        }}
-      />
+    <PageShell path="/" page="home" fullWidth>
       <HomeHero />
       <HeroVideoSection />
-      <ProgramsGrid />
-      <LeadMagnet />
-      <Partners />
+      <section
+        data-label="front-page/callout"
+        className="bg-primary desktop:py-28 desktop:gap-28 flex flex-col gap-20 py-20"
+      >
+        <ProgramsGrid />
+        <LeadMagnet />
+        <Partners />
+      </section>
       <Testimonials />
-      <CtaBanner
-        eyebrow="Ready to begin?"
-        heading="Ready to join the Ethos community?"
-        subheading="Talk with our team. We'll walk you through our three programs and help find the right fit."
-      />
-    </>
+    </PageShell>
   );
 }

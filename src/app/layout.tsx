@@ -1,22 +1,14 @@
 import type { Metadata } from 'next';
-import { Inter, Geist_Mono } from 'next/font/google';
 import Script from 'next/script';
+// The live site's CSS, unmodified and in the live order (see scripts/gen-css.py).
+import '@/styles/live/1-wordpress.css';
+import '@/styles/live/2-theme.css';
+import '@/styles/live/3-utilities.css';
 import './globals.css';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { PhoneCtaBar } from '@/components/layout/PhoneCtaBar';
 import { business } from '@/data/business';
-
-const inter = Inter({
-  variable: '--font-inter',
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-});
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-});
 
 // Canonical origin for metadataBase (canonical tags, OpenGraph URLs). Falls back to
 // the production domain, never localhost, so an unset env var can't leak
@@ -27,6 +19,9 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || business.url;
 // analytics; set NEXT_PUBLIC_GTM_ID=GTM-PC8G46L8 at go-live (see .env.example).
 const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
 
+// Pages are static; refresh them daily so the footer's copyright year stays current.
+export const revalidate = 86400;
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
@@ -34,9 +29,10 @@ export const metadata: Metadata = {
     template: `%s | ${business.name}`,
   },
   description: business.description,
+  icons: { icon: business.logo.src, apple: business.logo.src },
   openGraph: {
     type: 'website',
-    siteName: business.name,
+    siteName: `${business.name} | ${business.tagline}`,
     url: siteUrl,
     images: [business.heroImage.src],
   },
@@ -53,13 +49,23 @@ export const metadata: Metadata = {
   },
 };
 
+// WordPress shows emoji (including ™) as small images in browsers that lack the newest
+// emoji set. Same settings and scripts as the live site, served from public/scripts/wp.
+const emojiSettings = JSON.stringify({
+  baseUrl: 'https://s.w.org/images/core/emoji/17.0.2/72x72/',
+  ext: '.png',
+  svgUrl: 'https://s.w.org/images/core/emoji/17.0.2/svg/',
+  svgExt: '.svg',
+  source: { concatemoji: '/scripts/wp/emoji-release.js' },
+});
+
+// Pushes the live site's `lead_magnet_download` event for links marked data-lead-magnet.
+const leadMagnetTracking = `(function(){if(window.__ethosLM)return;window.__ethosLM=1;window.dataLayer=window.dataLayer||[];document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-lead-magnet]');if(!a)return;window.dataLayer.push({event:'lead_magnet_download',lead_magnet:a.getAttribute('data-lead-magnet'),method:a.getAttribute('data-lm-method')||'page_link',page_path:location.pathname});});})();`;
+
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="flex min-h-full flex-col bg-page text-white">
+    <html lang="en-US">
+      <body className="bg-page flex min-h-dvh flex-col font-sans leading-normal text-white antialiased">
         {gtmId && (
           <>
             <Script id="gtm-init" strategy="afterInteractive">
@@ -77,10 +83,18 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           </>
         )}
         <SiteHeader />
-        {/* pb clears the fixed mobile call bar; removed from lg up */}
-        <main className="flex-1 pb-14 lg:pb-0">{children}</main>
+        {children}
         <SiteFooter />
         <PhoneCtaBar />
+        <Script id="lead-magnet-tracking" strategy="afterInteractive">
+          {leadMagnetTracking}
+        </Script>
+        <script
+          id="wp-emoji-settings"
+          type="application/json"
+          dangerouslySetInnerHTML={{ __html: emojiSettings }}
+        />
+        <Script src="/scripts/wp/emoji-loader.js" type="module" strategy="afterInteractive" />
         {/* CallRail phone-swap — loads async, no visual impact */}
         <Script
           src="https://cdn.callrail.com/companies/744125446/82cf8ae086c4fb91a656/12/swap.js"

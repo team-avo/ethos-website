@@ -1,25 +1,8 @@
-import type { Metadata } from 'next';
-import { ArticlePage } from '@/components/sections/ArticlePage';
-import { getPage } from '@/lib/pages';
+import { StandardPage } from '@/components/templates/StandardPage';
+import { metadataFor } from '@/lib/head';
 
-const slug = 'interventions';
-const data = getPage(slug)!;
+export const metadata = metadataFor('/interventions/');
 
-export const metadata: Metadata = {
-  title: { absolute: data.seoTitle },
-  description: data.seoDescription || undefined,
-  alternates: { canonical: `/${slug}/` },
-};
-
-export default async function Page() {
-  'use cache';
-  return (
-    <ArticlePage
-      slug={slug}
-      crumbs={[
-        { name: 'Home', href: '/' },
-        { name: data.title, href: `/${slug}/` },
-      ]}
-    />
-  );
+export default function InterventionsPage() {
+  return <StandardPage slug="interventions" />;
 }
