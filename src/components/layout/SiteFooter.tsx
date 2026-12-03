@@ -56,7 +56,7 @@ export function SiteFooter() {
                 >
                   {address.street}
                   <br />
-                  {address.locality}, {address.region} {address.postalCode}
+                  {`${address.locality}, ${address.region} ${address.postalCode}`}
                 </a>
               </div>
               <div>
@@ -72,7 +72,8 @@ export function SiteFooter() {
 
         <div className="border-primary border-t pt-6">
           <p className="text-subtle tablet:text-left text-center text-sm">
-            Copyright ©{year} {business.legalName}
+            {/* one string: separate text nodes change the letter spacing slightly */}
+            {`Copyright ©${year} ${business.legalName}`}
           </p>
         </div>
       </div>

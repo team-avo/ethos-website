@@ -36,7 +36,7 @@ export function Testimonials() {
                   <figure className="mb-4 flex grow flex-col">
                     <blockquote className="text-muted text-base">{t.quote}</blockquote>
                     <figcaption className="mt-6 text-sm font-semibold tracking-wide text-white uppercase">
-                      — {t.author}
+                      {`— ${t.author}`}
                     </figcaption>
                   </figure>
                   <div className="flex gap-1" role="img" aria-label={`${t.stars} out of 5 stars`}>

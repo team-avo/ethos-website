@@ -55,7 +55,7 @@ export default function ContactPage() {
                   <address className="not-italic leading-relaxed">
                     {address.street}
                     <br />
-                    {address.locality}, {address.region} {address.postalCode}
+                    {`${address.locality}, ${address.region} ${address.postalCode}`}
                   </address>
                 </div>
               </div>
