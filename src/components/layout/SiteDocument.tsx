@@ -1,14 +1,22 @@
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 import Script from 'next/script';
 // The live site's CSS, unmodified and in the live order (see scripts/gen-css.py).
 import '@/styles/live/1-wordpress.css';
 import '@/styles/live/2-theme.css';
 import '@/styles/live/3-utilities.css';
-import './globals.css';
+import '@/styles/globals.css';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { PhoneCtaBar } from '@/components/layout/PhoneCtaBar';
 import { business } from '@/data/business';
+
+/*
+  The public site's <html> document: live CSS, header, footer, call bar, tracking.
+  Shared by app/(frontend)/layout.tsx (every page) and app/global-not-found.tsx (URLs
+  that match no route). Both are needed because the CMS admin in app/(payload) has
+  its own root layout, so there is no single layout above everything.
+*/
 
 // Canonical origin for metadataBase (canonical tags, OpenGraph URLs). Falls back to
 // the production domain, never localhost, so an unset env var can't leak
@@ -19,10 +27,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || business.url;
 // analytics; set NEXT_PUBLIC_GTM_ID=GTM-PC8G46L8 at go-live (see .env.example).
 const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
 
-// Pages are static; refresh them daily so the footer's copyright year stays current.
-export const revalidate = 86400;
-
-export const metadata: Metadata = {
+export const siteMetadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
     default: `${business.name} | ${business.tagline}`,
@@ -62,7 +67,7 @@ const emojiSettings = JSON.stringify({
 // Pushes the live site's `lead_magnet_download` event for links marked data-lead-magnet.
 const leadMagnetTracking = `(function(){if(window.__ethosLM)return;window.__ethosLM=1;window.dataLayer=window.dataLayer||[];document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-lead-magnet]');if(!a)return;window.dataLayer.push({event:'lead_magnet_download',lead_magnet:a.getAttribute('data-lead-magnet'),method:a.getAttribute('data-lm-method')||'page_link',page_path:location.pathname});});})();`;
 
-export default function RootLayout({ children }: LayoutProps<'/'>) {
+export function SiteDocument({ children }: { children: ReactNode }) {
   return (
     <html lang="en-US">
       <body className="bg-page flex min-h-dvh flex-col font-sans leading-normal text-white antialiased">
