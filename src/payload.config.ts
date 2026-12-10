@@ -5,6 +5,7 @@ import { postgresAdapter } from '@payloadcms/db-postgres';
 import { lexicalEditor } from '@payloadcms/richtext-lexical';
 import { s3Storage } from '@payloadcms/storage-s3';
 import { seoPlugin } from '@payloadcms/plugin-seo';
+import { nodemailerAdapter } from '@payloadcms/email-nodemailer';
 import sharp from 'sharp';
 
 import { Users } from './cms/collections/Users';
@@ -13,18 +14,47 @@ import { Categories, Tags } from './cms/collections/Taxonomies';
 import { Posts } from './cms/collections/Posts';
 import { Team } from './cms/collections/Team';
 import { Blog } from './cms/globals/Blog';
+import { livePreview } from './cms/preview';
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
 
 const r2Enabled = Boolean(process.env.R2_BUCKET);
+const smtpPort = Number(process.env.SMTP_PORT || 587);
+
+/*
+  Email (password resets). Sent through SMTP only when SMTP_HOST is set. Without it,
+  emails are printed to the server log (development). Never call nodemailerAdapter()
+  without settings: it would create a test account on an external service.
+*/
+const email = process.env.SMTP_HOST
+  ? nodemailerAdapter({
+      defaultFromAddress: process.env.EMAIL_FROM_ADDRESS || 'no-reply@ethosrecovery.com',
+      defaultFromName: process.env.EMAIL_FROM_NAME || 'Ethos Recovery',
+      transportOptions: {
+        host: process.env.SMTP_HOST,
+        port: smtpPort,
+        secure: smtpPort === 465,
+        auth: process.env.SMTP_USER
+          ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+          : undefined,
+      },
+    })
+  : undefined;
 
 export default buildConfig({
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
     meta: { titleSuffix: ' | Ethos Recovery CMS' },
+    // Draft preview of posts and team profiles beside the editor (src/cms/preview.ts).
+    livePreview,
   },
+  // Public address of this site, e.g. https://www.ethosrecovery.com. Links in emails
+  // (password resets) are built from it; without it Payload won't trust the request's
+  // Host header for those links, by design.
+  serverURL: process.env.PAYLOAD_SERVER_URL || '',
+  email,
   collections: [Posts, Categories, Tags, Team, Media, Users],
   globals: [Blog],
   editor: lexicalEditor(),

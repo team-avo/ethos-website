@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload';
 import { revalidateOnChange, revalidateOnDelete } from '../hooks/revalidate';
 import { publishedOrLoggedIn } from '../access';
+import { previewURL } from '../preview';
 import { slugField } from '../fields/slug';
 import { legacyCssField, legacyGroup, legacyImageField } from '../fields/legacy';
 
@@ -12,6 +13,7 @@ export const Team: CollectionConfig = {
     useAsTitle: 'name',
     group: 'Content',
     defaultColumns: ['name', 'role', 'order', '_status'],
+    preview: (doc, { req }) => previewURL('team', doc.slug, req),
   },
   access: { read: publishedOrLoggedIn },
   hooks: { afterChange: [revalidateOnChange], afterDelete: [revalidateOnDelete] },

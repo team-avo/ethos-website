@@ -1,4 +1,6 @@
+import { draftMode } from 'next/headers';
 import { notFound } from 'next/navigation';
+import { DraftPreview } from '@/components/cms/DraftPreview';
 import { PageShell } from '@/components/layout/PageShell';
 import { headToMetadata } from '@/lib/head';
 import { allTeamSlugs, getTeamMember } from '@/lib/team';
@@ -12,14 +14,17 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps<'/team/[slug]'>) {
-  const member = await getTeamMember((await params).slug);
+  const { isEnabled: draft } = await draftMode();
+  const member = await getTeamMember((await params).slug, { draft });
   return member ? headToMetadata(member.head) : {};
 }
 
 /** Port of the live team plugin's single-team_member template. */
 export default async function TeamMemberPage({ params }: PageProps<'/team/[slug]'>) {
   const { slug } = await params;
-  const member = await getTeamMember(slug);
+  // Draft mode is only ever on for a logged-in editor (see app/next/preview).
+  const { isEnabled: draft } = await draftMode();
+  const member = await getTeamMember(slug, { draft });
   if (!member) notFound();
 
   return (
@@ -37,6 +42,7 @@ export default async function TeamMemberPage({ params }: PageProps<'/team/[slug]
         </hgroup>
         <div className="prose max-w-none mt-12" dangerouslySetInnerHTML={{ __html: member.html }} />
       </article>
+      {draft && <DraftPreview path={`/team/${slug}/`} />}
     </PageShell>
   );
 }

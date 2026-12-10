@@ -6,11 +6,16 @@ import { legacyImage, mediaImage } from '@/lib/images';
 import type { TeamMember } from '@/lib/pages';
 import { richTextToHTML } from '@/lib/richtext-html';
 
-export async function getTeamMember(slug: string): Promise<(TeamMember & { head: Head }) | undefined> {
+/** `draft`: the latest saved version, for an editor's preview (draft mode). */
+export async function getTeamMember(
+  slug: string,
+  { draft = false }: { draft?: boolean } = {},
+): Promise<(TeamMember & { head: Head }) | undefined> {
   const payload = await cms();
   const { docs } = await payload.find({
     collection: 'team',
-    where: { slug: { equals: slug }, _status: { equals: 'published' } },
+    draft,
+    where: draft ? { slug: { equals: slug } } : { slug: { equals: slug }, _status: { equals: 'published' } },
     limit: 1,
     depth: 1,
     populate: { media: { url: true, alt: true, width: true, height: true, sizes: true } },

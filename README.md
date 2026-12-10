@@ -56,6 +56,29 @@ After changing anything in `src/cms/`, run `npm run generate:types` and
 `npm run generate:importmap`. (The Payload CLI runs with `--use-swc`; its default
 loader crashes under Node 24.)
 
+### Database changes (production)
+
+Development creates and alters tables automatically. Production doesn't: the schema
+lives in `src/cms/migrations`. After changing the content model, run
+`npm run migrate:create <name>` and commit the new file. Deploys run
+`npm run migrate` before `npm run build`.
+
+### Editing features
+
+- **Drafts and autosave:** editors' changes stay private until they press Publish.
+- **Live preview:** the eye icon in the editor opens the page beside the form and
+  updates on every autosave. It goes through `/next/preview/`, which only works for a
+  logged-in editor and turns on Next's draft mode for that browser
+  (`src/app/next/preview`, `src/cms/preview.ts`). Public visitors always get the
+  published, prebuilt pages. Draft-mode cookies are `Secure`, so preview needs HTTPS
+  in production (over plain http it only works with `next dev`).
+- **Password reset emails:** sent over SMTP when `SMTP_HOST` is set (see
+  Environment), otherwise printed to the server log. Set `PAYLOAD_SERVER_URL`, or
+  reset links won't have the site address in them.
+- **Security:** with `PAYLOAD_SERVER_URL` set, Payload only accepts the login cookie
+  on requests from the site itself (CSRF protection). Accounts lock for 10 minutes
+  after 5 wrong passwords.
+
 ## Regenerating content from WordPress
 
 Content comes from captured pages in `../arh-agent-docs/wordpress-export/live/`.
@@ -90,6 +113,8 @@ npm run lint
 | `DATABASE_URL` | Postgres for the CMS. Needed at build time too (pages are prerendered from it). |
 | `PAYLOAD_SECRET` | Long random string; signs CMS login sessions. |
 | `R2_BUCKET`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Cloudflare R2 for CMS uploads. Unset = uploads go to local disk (development only). |
+| `PAYLOAD_SERVER_URL` | Public address, e.g. `https://www.ethosrecovery.com`. Used for links in emails and live preview. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME` | Email for password resets. Unset = printed to the server log. |
 | `GHL_SCORECARD_WEBHOOK_URL` | GoHighLevel inbound webhook for the checklist's "email me my results" form. Without it, visitors still see their results, but the lead isn't sent. |
 | `NEXT_PUBLIC_GTM_ID` | Google Tag Manager. Leave unset until go-live, then `GTM-PC8G46L8`. |
 | `NEXT_PUBLIC_SITE_URL` | Only to override the default `https://www.ethosrecovery.com`. |

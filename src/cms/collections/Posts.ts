@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload';
 import { revalidateOnChange, revalidateOnDelete } from '../hooks/revalidate';
 import { publishedOrLoggedIn } from '../access';
+import { previewURL } from '../preview';
 import { slugField } from '../fields/slug';
 import { legacyCssField, legacyGroup, legacyImageField } from '../fields/legacy';
 import { articleEditor } from '../richtext';
@@ -13,6 +14,7 @@ export const Posts: CollectionConfig = {
     group: 'Blog',
     defaultColumns: ['title', 'publishedAt', '_status', 'updatedAt'],
     listSearchableFields: ['title', 'slug'],
+    preview: (doc, { req }) => previewURL('posts', doc.slug, req),
   },
   access: { read: publishedOrLoggedIn },
   hooks: { afterChange: [revalidateOnChange], afterDelete: [revalidateOnDelete] },

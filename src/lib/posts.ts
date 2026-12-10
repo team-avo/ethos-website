@@ -120,11 +120,16 @@ const toCard = ({ slug, title, plainTitle, category, date, excerpt, image }: Pos
   image,
 });
 
-export async function getPost(slug: string): Promise<Post | undefined> {
+/** `draft`: the latest saved version, for an editor's preview (draft mode). */
+export async function getPost(
+  slug: string,
+  { draft = false }: { draft?: boolean } = {},
+): Promise<Post | undefined> {
   const payload = await cms();
   const { docs } = await payload.find({
     collection: 'posts',
-    where: { slug: { equals: slug }, _status: { equals: 'published' } },
+    draft,
+    where: draft ? { slug: { equals: slug } } : { slug: { equals: slug }, _status: { equals: 'published' } },
     limit: 1,
     depth: 1,
     populate: { media: { url: true, alt: true, width: true, height: true, sizes: true } },

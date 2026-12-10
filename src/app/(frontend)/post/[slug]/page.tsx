@@ -1,4 +1,6 @@
+import { draftMode } from 'next/headers';
 import { notFound } from 'next/navigation';
+import { DraftPreview } from '@/components/cms/DraftPreview';
 import { Byline } from '@/components/blog/Byline';
 import { RelatedGrid, RelatedSidebar } from '@/components/blog/RelatedPosts';
 import { PageShell } from '@/components/layout/PageShell';
@@ -14,14 +16,17 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps<'/post/[slug]'>) {
-  const post = await getPost((await params).slug);
+  const { isEnabled: draft } = await draftMode();
+  const post = await getPost((await params).slug, { draft });
   return post ? headToMetadata(post.head) : {};
 }
 
 /** Port of the live theme's lib/structure/single. */
 export default async function PostPage({ params }: PageProps<'/post/[slug]'>) {
   const { slug } = await params;
-  const post = await getPost(slug);
+  // Draft mode is only ever on for a logged-in editor (see app/next/preview).
+  const { isEnabled: draft } = await draftMode();
+  const post = await getPost(slug, { draft });
   if (!post) notFound();
 
   return (
@@ -46,6 +51,7 @@ export default async function PostPage({ params }: PageProps<'/post/[slug]'>) {
       <div className="desktop:hidden">
         <RelatedGrid posts={post.relatedGrid} />
       </div>
+      {draft && <DraftPreview path={`/post/${slug}/`} />}
     </PageShell>
   );
 }
