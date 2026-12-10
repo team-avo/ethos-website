@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload';
+import { revalidateOnChange, revalidateOnDelete } from '../hooks/revalidate';
 import { publishedOrLoggedIn } from '../access';
 import { slugField } from '../fields/slug';
 import { legacyCssField, legacyGroup, legacyImageField } from '../fields/legacy';
@@ -13,6 +14,7 @@ export const Team: CollectionConfig = {
     defaultColumns: ['name', 'role', 'order', '_status'],
   },
   access: { read: publishedOrLoggedIn },
+  hooks: { afterChange: [revalidateOnChange], afterDelete: [revalidateOnDelete] },
   defaultSort: 'order',
   versions: { maxPerDoc: 20, drafts: { autosave: { interval: 1500 } } },
   fields: [
@@ -31,6 +33,18 @@ export const Team: CollectionConfig = {
       type: 'number',
       admin: { position: 'sidebar', description: 'Lower numbers are shown first.' },
     },
-    legacyGroup([legacyImageField('legacyPhoto', 'Imported photo'), legacyCssField]),
+    legacyGroup([
+      legacyImageField('legacyPhoto', 'Imported photo'),
+      legacyCssField,
+      {
+        name: 'legacyHead',
+        type: 'json',
+        label: 'Imported page head',
+        admin: {
+          description:
+            'Social-share and structured data from WordPress. The SEO title and description fields below take priority.',
+        },
+      },
+    ]),
   ],
 };

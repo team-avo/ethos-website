@@ -6,7 +6,11 @@ hosted on Vercel: the same design, text, URLs and behaviour.
 ## How it works
 
 - **Next.js 16** (App Router) + **React 19**. Every page is prerendered at build time.
-  The only server code is `src/app/api/scorecard/route.ts` (see Environment).
+- **Payload CMS 3** runs inside the same app: the editor is at `/admin/`, its API at
+  `/api/`, data in **Postgres**, uploads in **Cloudflare R2** (local disk in development).
+  Blog posts, categories, tags, team profiles and the blog title are edited there; the
+  other pages still come from `src/content/`. Publishing in the CMS refreshes the public
+  pages on their next visit (`src/cms/hooks/revalidate.ts`).
 - **Styles are the live site's own CSS**, copied unmodified into `src/styles/live/`.
   There is no Tailwind build, although the classes look like Tailwind's: they come from
   the theme's compiled stylesheet. To style something new, reuse classes that exist
@@ -26,11 +30,31 @@ hosted on Vercel: the same design, text, URLs and behaviour.
 | Phone, address, map | `src/data/business.ts` |
 | Contact, 404 | `src/app/contact/page.tsx`, `src/app/not-found.tsx` |
 | All other pages | `src/content/pages.json`, rendered by `src/components/templates/StandardPage.tsx` |
-| Articles | `src/content/posts-full.json` (text), `posts-index.json` (cards), `src/app/post/[slug]/` |
-| Blog, category and tag lists | `src/content/listings.json` (order of posts), `src/components/templates/ListingPage.tsx` |
-| Team profiles | `src/content/team.json`, `src/app/team/[slug]/` |
+| Articles, categories, tags, team profiles | **the CMS** (`/admin/`); content model in `src/cms/`, read by `src/lib/posts.ts` and `src/lib/team.ts` |
+| Blog, category and tag lists | `src/components/templates/ListingPage.tsx` (newest first, from the CMS) |
+| Article body HTML | `src/lib/richtext-html.ts` (CMS rich text, rendered with WordPress's markup) |
 | Titles, descriptions, structured data | `src/content/heads.json` |
 | Redirects from old URLs | `src/data/redirects.ts` |
+
+## CMS (local development)
+
+```bash
+docker run -d --name ethos-website-cms-pg -e POSTGRES_USER=ethos_cms \
+  -e POSTGRES_PASSWORD=<password> -e POSTGRES_DB=ethos_cms \
+  -p 127.0.0.1:5462:5432 postgres:17-alpine      # then set DATABASE_URL in .env.local
+npm run dev                                      # creates the tables on first start
+npx payload run scripts/cms/import-wordpress.ts --use-swc   # load posts, team, categories, tags
+```
+
+The import is safe to re-run (it matches by slug). It runs outside the website, so it
+can't refresh pages that are already cached: after importing into a running site,
+redeploy or publish any item in `/admin/` to refresh everything.
+`scripts/cms/check-roundtrip.ts` converts every post WordPress HTML -> CMS -> HTML
+without writing anything and reports differences.
+
+After changing anything in `src/cms/`, run `npm run generate:types` and
+`npm run generate:importmap`. (The Payload CLI runs with `--use-swc`; its default
+loader crashes under Node 24.)
 
 ## Regenerating content from WordPress
 
@@ -46,7 +70,8 @@ python3 -I scripts/gen-redirects.py    # src/data/redirects.ts
 ```
 
 This overwrites manual edits in `src/content/`. Once the domain has moved off
-WordPress, edit those files directly instead.
+WordPress, edit those files directly instead. Posts and team profiles are now edited in
+the CMS; their JSON files are only the source for the one-off import.
 
 ## Commands
 
@@ -62,6 +87,9 @@ npm run lint
 
 | Variable | Purpose |
 |---|---|
+| `DATABASE_URL` | Postgres for the CMS. Needed at build time too (pages are prerendered from it). |
+| `PAYLOAD_SECRET` | Long random string; signs CMS login sessions. |
+| `R2_BUCKET`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Cloudflare R2 for CMS uploads. Unset = uploads go to local disk (development only). |
 | `GHL_SCORECARD_WEBHOOK_URL` | GoHighLevel inbound webhook for the checklist's "email me my results" form. Without it, visitors still see their results, but the lead isn't sent. |
 | `NEXT_PUBLIC_GTM_ID` | Google Tag Manager. Leave unset until go-live, then `GTM-PC8G46L8`. |
 | `NEXT_PUBLIC_SITE_URL` | Only to override the default `https://www.ethosrecovery.com`. |

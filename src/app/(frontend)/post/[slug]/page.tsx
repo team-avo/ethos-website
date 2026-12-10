@@ -2,28 +2,30 @@ import { notFound } from 'next/navigation';
 import { Byline } from '@/components/blog/Byline';
 import { RelatedGrid, RelatedSidebar } from '@/components/blog/RelatedPosts';
 import { PageShell } from '@/components/layout/PageShell';
-import { metadataFor } from '@/lib/head';
+import { headToMetadata } from '@/lib/head';
 import { allSlugs, getPost } from '@/lib/posts';
 
-// Anything else is a real 404.
-export const dynamicParams = false;
+// Posts published in the CMS after a build get their page on first visit; any slug
+// that isn't a published post is a real 404 (notFound below).
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return allSlugs().map((slug) => ({ slug }));
+export async function generateStaticParams() {
+  return (await allSlugs()).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<'/post/[slug]'>) {
-  return metadataFor(`/post/${(await params).slug}/`);
+  const post = await getPost((await params).slug);
+  return post ? headToMetadata(post.head) : {};
 }
 
 /** Port of the live theme's lib/structure/single. */
 export default async function PostPage({ params }: PageProps<'/post/[slug]'>) {
   const { slug } = await params;
-  const post = getPost(slug);
+  const post = await getPost(slug);
   if (!post) notFound();
 
   return (
-    <PageShell path={`/post/${slug}/`} postType="post" css={post.css}>
+    <PageShell jsonLd={post.head.jsonLd} postType="post" css={post.css}>
       {post.hero && (
         <figure className="mb-8 full-bleed">
           <img {...post.hero} alt={post.hero.alt ?? ''} />
@@ -38,11 +40,11 @@ export default async function PostPage({ params }: PageProps<'/post/[slug]'>) {
           <div className="prose mt-12" dangerouslySetInnerHTML={{ __html: post.html }} />
         </article>
         <aside className="hidden desktop:block w-72 shrink-0 sticky top-(--ethos-height-header) pt-6">
-          <RelatedSidebar slugs={post.relatedSidebar} />
+          <RelatedSidebar posts={post.relatedSidebar} />
         </aside>
       </div>
       <div className="desktop:hidden">
-        <RelatedGrid slugs={post.relatedGrid} />
+        <RelatedGrid posts={post.relatedGrid} />
       </div>
     </PageShell>
   );

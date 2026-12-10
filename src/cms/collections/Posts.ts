@@ -1,7 +1,9 @@
 import type { CollectionConfig } from 'payload';
+import { revalidateOnChange, revalidateOnDelete } from '../hooks/revalidate';
 import { publishedOrLoggedIn } from '../access';
 import { slugField } from '../fields/slug';
 import { legacyCssField, legacyGroup, legacyImageField } from '../fields/legacy';
+import { articleEditor } from '../richtext';
 
 /** Blog articles: /post/<slug>/ */
 export const Posts: CollectionConfig = {
@@ -13,6 +15,7 @@ export const Posts: CollectionConfig = {
     listSearchableFields: ['title', 'slug'],
   },
   access: { read: publishedOrLoggedIn },
+  hooks: { afterChange: [revalidateOnChange], afterDelete: [revalidateOnDelete] },
   defaultSort: '-publishedAt',
   versions: {
     maxPerDoc: 30,
@@ -32,7 +35,7 @@ export const Posts: CollectionConfig = {
               relationTo: 'media',
               admin: { description: 'Large photo at the top of the article.' },
             },
-            { name: 'content', type: 'richText', required: true },
+            { name: 'content', type: 'richText', required: true, editor: articleEditor },
           ],
         },
         {
@@ -71,11 +74,11 @@ export const Posts: CollectionConfig = {
       admin: { position: 'sidebar', date: { pickerAppearance: 'dayOnly' } },
     },
     {
-      name: 'categories',
+      name: 'category',
       type: 'relationship',
       relationTo: 'categories',
-      hasMany: true,
-      admin: { position: 'sidebar' },
+      required: true,
+      admin: { position: 'sidebar', description: 'Shown on the blog card.' },
     },
     {
       name: 'tags',
@@ -84,6 +87,28 @@ export const Posts: CollectionConfig = {
       hasMany: true,
       admin: { position: 'sidebar' },
     },
-    legacyGroup([legacyImageField('legacyHero', 'Imported hero image'), legacyCssField]),
+    legacyGroup([
+      legacyImageField('legacyHero', 'Imported hero image'),
+      {
+        name: 'legacyCardImage',
+        type: 'text',
+        admin: { description: 'Card thumbnail from WordPress, when it differs from the hero.' },
+      },
+      legacyCssField,
+      {
+        name: 'plainTitle',
+        type: 'text',
+        admin: { description: 'Title with straight quotes, used in Related Posts.' },
+      },
+      {
+        name: 'legacyHead',
+        type: 'json',
+        label: 'Imported page head',
+        admin: {
+          description:
+            'Social-share and structured data from WordPress. The SEO title and description fields below take priority.',
+        },
+      },
+    ]),
   ],
 };

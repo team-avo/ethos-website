@@ -12,6 +12,7 @@ import { Media } from './cms/collections/Media';
 import { Categories, Tags } from './cms/collections/Taxonomies';
 import { Posts } from './cms/collections/Posts';
 import { Team } from './cms/collections/Team';
+import { Blog } from './cms/globals/Blog';
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -25,6 +26,7 @@ export default buildConfig({
     meta: { titleSuffix: ' | Ethos Recovery CMS' },
   },
   collections: [Posts, Categories, Tags, Team, Media, Users],
+  globals: [Blog],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   graphQL: { disable: true },

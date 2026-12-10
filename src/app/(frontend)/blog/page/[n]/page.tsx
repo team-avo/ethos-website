@@ -2,11 +2,12 @@ import { ListingPage } from '@/components/templates/ListingPage';
 import { metadataFor } from '@/lib/head';
 import { getListing, pageCount } from '@/lib/posts';
 
-// Anything else is a real 404.
-export const dynamicParams = false;
+// Pages added by newly published posts render on first visit; out-of-range page
+// numbers are a real 404 (ListingPage checks).
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  const total = pageCount(getListing('blog')!);
+export async function generateStaticParams() {
+  const total = pageCount((await getListing('blog'))!);
   return Array.from({ length: total - 1 }, (_, i) => ({ n: String(i + 2) }));
 }
 

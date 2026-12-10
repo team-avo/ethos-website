@@ -1,27 +1,29 @@
 import { notFound } from 'next/navigation';
 import { PageShell } from '@/components/layout/PageShell';
-import { metadataFor } from '@/lib/head';
-import { team } from '@/lib/pages';
+import { headToMetadata } from '@/lib/head';
+import { allTeamSlugs, getTeamMember } from '@/lib/team';
 
-// Anything else is a real 404.
-export const dynamicParams = false;
+// Profiles published in the CMS after a build get their page on first visit; any slug
+// that isn't a published profile is a real 404 (notFound below).
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return team.map(({ slug }) => ({ slug }));
+export async function generateStaticParams() {
+  return (await allTeamSlugs()).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<'/team/[slug]'>) {
-  return metadataFor(`/team/${(await params).slug}/`);
+  const member = await getTeamMember((await params).slug);
+  return member ? headToMetadata(member.head) : {};
 }
 
 /** Port of the live team plugin's single-team_member template. */
 export default async function TeamMemberPage({ params }: PageProps<'/team/[slug]'>) {
   const { slug } = await params;
-  const member = team.find((m) => m.slug === slug);
+  const member = await getTeamMember(slug);
   if (!member) notFound();
 
   return (
-    <PageShell path={`/team/${slug}/`} postType="team-member" css={member.css}>
+    <PageShell jsonLd={member.head.jsonLd} postType="team-member" css={member.css}>
       <article data-label="team/single-member">
         <figure>
           <img {...member.photo} alt={member.photo.alt ?? ''} />

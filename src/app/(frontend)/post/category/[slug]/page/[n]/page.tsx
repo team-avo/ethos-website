@@ -4,19 +4,22 @@ import { archiveSlugs, getListing, pageCount } from '@/lib/posts';
 
 type Props = PageProps<'/post/category/[slug]/page/[n]'>;
 
-// Anything else is a real 404.
-export const dynamicParams = false;
+// See ../../page.tsx: new pages render on first visit, anything out of range is a 404.
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return archiveSlugs('category').flatMap((slug) => {
-    const total = pageCount(getListing(`post/category/${slug}`)!);
-    return Array.from({ length: total - 1 }, (_, i) => ({ slug, n: String(i + 2) }));
-  });
+export async function generateStaticParams() {
+  const params: { slug: string; n: string }[] = [];
+  for (const slug of await archiveSlugs('category')) {
+    const total = pageCount((await getListing(`post/category/${slug}`))!);
+    for (let n = 2; n <= total; n++) params.push({ slug, n: String(n) });
+  }
+  return params;
 }
 
 export async function generateMetadata({ params }: Props) {
   const { slug, n } = await params;
-  return metadataFor(`/post/category/${slug}/page/${n}/`);
+  const listing = await getListing(`post/category/${slug}`);
+  return listing ? metadataFor(`/post/category/${slug}/page/${n}/`, listing.title) : {};
 }
 
 export default async function CategoryListingPage({ params }: Props) {

@@ -97,8 +97,12 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    blog: Blog;
+  };
+  globalsSelect: {
+    blog: BlogSelect<false> | BlogSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -170,7 +174,10 @@ export interface Post {
    */
   slug: string;
   publishedAt: string;
-  categories?: (number | Category)[] | null;
+  /**
+   * Shown on the blog card.
+   */
+  category: number | Category;
   tags?: (number | Tag)[] | null;
   /**
    * Image from the old WordPress site. Used only when no image is chosen above.
@@ -185,9 +192,29 @@ export interface Post {
     | boolean
     | null;
   /**
+   * Card thumbnail from WordPress, when it differs from the hero.
+   */
+  legacyCardImage?: string | null;
+  /**
    * Styles carried over from WordPress for this item. Leave as is.
    */
   legacyCss?: string | null;
+  /**
+   * Title with straight quotes, used in Related Posts.
+   */
+  plainTitle?: string | null;
+  /**
+   * Social-share and structured data from WordPress. The SEO title and description fields below take priority.
+   */
+  legacyHead?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -264,6 +291,24 @@ export interface Category {
   id: number;
   title: string;
   /**
+   * Text under the heading on the category page.
+   */
+  intro?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
    * Part of the page address. Changing it on a published item breaks existing links.
    */
   slug: string;
@@ -336,6 +381,18 @@ export interface Team {
    * Styles carried over from WordPress for this item. Leave as is.
    */
   legacyCss?: string | null;
+  /**
+   * Social-share and structured data from WordPress. The SEO title and description fields below take priority.
+   */
+  legacyHead?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -570,10 +627,13 @@ export interface PostsSelect<T extends boolean = true> {
   relatedGrid?: T;
   slug?: T;
   publishedAt?: T;
-  categories?: T;
+  category?: T;
   tags?: T;
   legacyHero?: T;
+  legacyCardImage?: T;
   legacyCss?: T;
+  plainTitle?: T;
+  legacyHead?: T;
   meta?:
     | T
     | {
@@ -591,6 +651,7 @@ export interface PostsSelect<T extends boolean = true> {
  */
 export interface CategoriesSelect<T extends boolean = true> {
   title?: T;
+  intro?: T;
   slug?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -619,6 +680,7 @@ export interface TeamSelect<T extends boolean = true> {
   order?: T;
   legacyPhoto?: T;
   legacyCss?: T;
+  legacyHead?: T;
   meta?:
     | T
     | {
@@ -786,6 +848,26 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog".
+ */
+export interface Blog {
+  id: number;
+  title: string;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog_select".
+ */
+export interface BlogSelect<T extends boolean = true> {
+  title?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

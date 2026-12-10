@@ -31,12 +31,14 @@
   "devDependencies": {
     "@swc-node/register": "1.12.1",
     "@swc/core": "1.16.30",
+    "@types/jsdom": "30.0.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "cross-env": "7.0.3",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "jsdom": "31.1.0",
     "prettier": "^3.10.1",
     "typescript": "^5"
   },

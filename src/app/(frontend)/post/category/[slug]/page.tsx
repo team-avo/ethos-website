@@ -1,16 +1,19 @@
 import { ListingPage } from '@/components/templates/ListingPage';
 import { metadataFor } from '@/lib/head';
-import { archiveSlugs } from '@/lib/posts';
+import { archiveSlugs, getListing } from '@/lib/posts';
 
-// Anything else is a real 404.
-export const dynamicParams = false;
+// Categorys created in the CMS after a build render on first visit; unknown slugs are a
+// real 404 (ListingPage checks).
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return archiveSlugs('category').map((slug) => ({ slug }));
+export async function generateStaticParams() {
+  return (await archiveSlugs('category')).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<'/post/category/[slug]'>) {
-  return metadataFor(`/post/category/${(await params).slug}/`);
+  const { slug } = await params;
+  const listing = await getListing(`post/category/${slug}`);
+  return listing ? metadataFor(`/post/category/${slug}/`, listing.title) : {};
 }
 
 export default async function CategoryPage({ params }: PageProps<'/post/category/[slug]'>) {
