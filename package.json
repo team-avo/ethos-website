@@ -12,7 +12,9 @@
     "format:check": "prettier --check .",
     "payload": "payload --use-swc",
     "generate:types": "payload generate:types --use-swc",
-    "generate:importmap": "payload generate:importmap --use-swc"
+    "generate:importmap": "payload generate:importmap --use-swc",
+    "migrate": "payload migrate --use-swc",
+    "migrate:create": "payload migrate:create --use-swc"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.95.0",
