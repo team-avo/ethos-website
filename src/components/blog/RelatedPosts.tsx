@@ -1,15 +1,15 @@
 import { PostCard } from '@/components/blog/PostCard';
-import { formatDate, getCard } from '@/lib/posts';
+import { formatDate, type PostCard as PostCardData } from '@/lib/posts';
 
 /** Beside the article, from 1024px. */
-export function RelatedSidebar({ slugs }: { slugs: string[] }) {
+export function RelatedSidebar({ posts }: { posts: PostCardData[] }) {
   return (
     <nav data-label="ui/related-posts" aria-label="Related Posts">
       <h2 className="text-sm font-semibold uppercase tracking-widest text-muted mb-6">
         Related Posts
       </h2>
       <ul className="flex flex-col gap-6">
-        {slugs.map(getCard).map((post) => {
+        {posts.map((post) => {
           const title = post.plainTitle ?? post.title;
           return (
             <li key={post.slug}>
@@ -42,13 +42,13 @@ export function RelatedSidebar({ slugs }: { slugs: string[] }) {
 }
 
 /** Below the article, under 1024px. */
-export function RelatedGrid({ slugs }: { slugs: string[] }) {
+export function RelatedGrid({ posts }: { posts: PostCardData[] }) {
   return (
     <section data-label="ui/related-posts" className="mt-16">
       <h2 className="text-2xl font-bold mb-8">Related Posts</h2>
       <div className="grid grid-cols-1 tablet:grid-cols-3 gap-6 tablet:gap-8">
-        {slugs.map((slug) => (
-          <PostCard key={slug} post={getCard(slug)} plain />
+        {posts.map((post) => (
+          <PostCard key={post.slug} post={post} plain />
         ))}
       </div>
     </section>

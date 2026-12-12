@@ -3,14 +3,14 @@ import { BlogSidebar } from '@/components/blog/BlogSidebar';
 import { Pagination } from '@/components/blog/Pagination';
 import { PostCard } from '@/components/blog/PostCard';
 import { PageShell } from '@/components/layout/PageShell';
-import { getListing, pageCount, pageOf, sidebar } from '@/lib/posts';
+import { getListing, getSidebar, pageCount, pageOf } from '@/lib/posts';
 
 /**
  * Port of the live theme's lib/structure/blog: the blog, category and tag listings.
  * `listing` is "blog", "post/category/<slug>" or "post/tag/<slug>".
  */
-export function ListingPage({ listing: key, n = 1 }: { listing: string; n?: number }) {
-  const listing = getListing(key);
+export async function ListingPage({ listing: key, n = 1 }: { listing: string; n?: number }) {
+  const [listing, sidebar] = await Promise.all([getListing(key), getSidebar()]);
   if (!listing) notFound();
   const total = pageCount(listing);
   if (!Number.isInteger(n) || n < 1 || n > total) notFound();
@@ -60,7 +60,7 @@ export function ListingPage({ listing: key, n = 1 }: { listing: string; n?: numb
             </>
           )}
         </div>
-        <BlogSidebar />
+        <BlogSidebar sidebar={sidebar} />
       </div>
     </PageShell>
   );

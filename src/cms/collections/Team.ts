@@ -1,0 +1,52 @@
+import type { CollectionConfig } from 'payload';
+import { revalidateOnChange, revalidateOnDelete } from '../hooks/revalidate';
+import { publishedOrLoggedIn } from '../access';
+import { previewURL } from '../preview';
+import { slugField } from '../fields/slug';
+import { legacyCssField, legacyGroup, legacyImageField } from '../fields/legacy';
+
+/** Team profiles: /team/<slug>/, and the cards on /meet-our-team/. */
+export const Team: CollectionConfig = {
+  slug: 'team',
+  labels: { singular: 'Team member', plural: 'Team' },
+  admin: {
+    useAsTitle: 'name',
+    group: 'Content',
+    defaultColumns: ['name', 'role', 'order', '_status'],
+    preview: (doc, { req }) => previewURL('team', doc.slug, req),
+  },
+  access: { read: publishedOrLoggedIn },
+  hooks: { afterChange: [revalidateOnChange], afterDelete: [revalidateOnDelete] },
+  defaultSort: 'order',
+  versions: { maxPerDoc: 20, drafts: { autosave: { interval: 1500 } } },
+  fields: [
+    { name: 'name', type: 'text', required: true },
+    {
+      name: 'credentials',
+      type: 'text',
+      admin: { description: 'Shown after the name, e.g. ", CADC-III, CCMI-M".' },
+    },
+    { name: 'role', type: 'text' },
+    { name: 'photo', type: 'upload', relationTo: 'media' },
+    { name: 'bio', type: 'richText' },
+    slugField('name'),
+    {
+      name: 'order',
+      type: 'number',
+      admin: { position: 'sidebar', description: 'Lower numbers are shown first.' },
+    },
+    legacyGroup([
+      legacyImageField('legacyPhoto', 'Imported photo'),
+      legacyCssField,
+      {
+        name: 'legacyHead',
+        type: 'json',
+        label: 'Imported page head',
+        admin: {
+          description:
+            'Social-share and structured data from WordPress. The SEO title and description fields below take priority.',
+        },
+      },
+    ]),
+  ],
+};

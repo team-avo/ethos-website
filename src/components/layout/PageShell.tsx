@@ -15,6 +15,7 @@ export function PageShell({
   postType,
   pageId,
   css,
+  jsonLd: jsonLdProp,
   fullWidth = false,
   after,
   children,
@@ -27,13 +28,15 @@ export function PageShell({
   pageId?: number;
   /** Extra CSS this page had on the live site, after the theme's. */
   css?: string;
+  /** Structured data for CMS items (posts, team); other pages look it up by `path`. */
+  jsonLd?: string;
   /** Home and 404 have no page margins. */
   fullWidth?: boolean;
   /** Rendered after the main content (e.g. the image lightbox). */
   after?: ReactNode;
   children: ReactNode;
 }) {
-  const jsonLd = path && jsonLdFor(path);
+  const jsonLd = jsonLdProp ?? (path && jsonLdFor(path));
   return (
     <div
       className={pageId ? `page-shell page-id-${pageId}` : 'page-shell'}

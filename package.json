@@ -2,26 +2,56 @@
   "name": "ethos-website",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build",
+    "build": "cross-env NODE_OPTIONS=--max-old-space-size=6144 next build",
+    "vercel-build": "npm run migrate && cross-env IMPORT_ONLY_IF_EMPTY=1 npm run cms:import && npm run build",
     "start": "next start",
     "lint": "eslint",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "payload": "payload --use-swc",
+    "generate:types": "payload generate:types --use-swc",
+    "generate:importmap": "payload generate:importmap --use-swc",
+    "migrate": "payload migrate --use-swc",
+    "migrate:create": "payload migrate:create --use-swc",
+    "cms:import": "payload run scripts/cms/import-wordpress.ts --use-swc"
   },
   "dependencies": {
+    "@payloadcms/db-postgres": "3.95.0",
+    "@payloadcms/email-nodemailer": "3.95.0",
+    "@payloadcms/live-preview-react": "3.95.0",
+    "@payloadcms/next": "3.95.0",
+    "@payloadcms/plugin-seo": "3.95.0",
+    "@payloadcms/richtext-lexical": "3.95.0",
+    "@payloadcms/storage-s3": "3.95.0",
+    "@payloadcms/ui": "3.95.0",
+    "@vercel/functions": "4.0.0",
+    "graphql": "16.11.0",
     "next": "16.4.6",
-    "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "payload": "3.95.0",
+    "pg": "8.20.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sharp": "0.35.4"
   },
   "devDependencies": {
+    "@swc-node/register": "1.12.1",
+    "@swc/core": "1.16.30",
+    "@types/jsdom": "30.0.0",
     "@types/node": "^20",
+    "@types/pg": "8.20.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "cross-env": "7.0.3",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "jsdom": "31.1.0",
     "prettier": "^3.10.1",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": "^24.22.3"
   }
 }
