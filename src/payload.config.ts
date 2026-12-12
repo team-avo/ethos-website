@@ -15,7 +15,6 @@ import { Posts } from './cms/collections/Posts';
 import { Team } from './cms/collections/Team';
 import { Blog } from './cms/globals/Blog';
 import { livePreview } from './cms/preview';
-import { pgDriver, poolOptions } from './cms/db';
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -63,8 +62,7 @@ export default buildConfig({
   graphQL: { disable: true },
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({
-    pg: pgDriver,
-    pool: poolOptions,
+    pool: { connectionString: process.env.DATABASE_URL || '' },
     // Local development syncs the schema automatically; production applies the
     // committed migrations in src/cms/migrations instead.
     migrationDir: path.resolve(dirname, 'cms/migrations'),
