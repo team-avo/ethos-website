@@ -4,7 +4,8 @@
  *
  *   npx payload run scripts/cms/import-wordpress.ts --use-swc
  *
- * Safe to re-run: items are matched by slug and updated, never duplicated.
+ * Safe to re-run: items are matched by slug and updated, never duplicated (which also
+ * overwrites edits made in the CMS; with IMPORT_ONLY_IF_EMPTY=1 it only fills an empty CMS).
  * Images stay where they are (public/images/wp); items reference them through their
  * "Imported" fields, so every page renders exactly as before.
  */
@@ -53,6 +54,16 @@ const team = read<Member[]>('team.json');
 const heads = read<Record<string, Head>>('heads.json');
 
 const payload = await getPayload({ config });
+
+// Automatic deploys (`npm run vercel-build`) only fill an empty database, so a redeploy
+// never overwrites what editors have changed in the CMS.
+if (process.env.IMPORT_ONLY_IF_EMPTY) {
+  const { totalDocs } = await payload.count({ collection: 'posts' });
+  if (totalDocs > 0) {
+    console.log(`The CMS already has ${totalDocs} posts; import skipped.`);
+    process.exit(0);
+  }
+}
 const postEditor = editorConfigFor(payload.config, 'posts', 'content');
 const introEditor = editorConfigFor(payload.config, 'categories', 'intro');
 const bioEditor = editorConfigFor(payload.config, 'team', 'bio');
