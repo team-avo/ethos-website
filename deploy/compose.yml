@@ -1,0 +1,69 @@
+# The website, its database and the web server. Run through deploy/site, which sets
+# RELEASE and loads ../.env.production.
+name: ethos
+
+x-app: &app
+  env_file:
+    - path: ../.env.production
+      format: raw
+  environment: &app-env
+    DATABASE_URL: postgres://site:${DB_PASSWORD:?}@db:5432/site
+    PAYLOAD_SERVER_URL: https://${SITE_HOST:?}
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: site
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+      POSTGRES_DB: site
+    # No ports: only the website can reach it.
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'site', '-d', 'site', '-h', '127.0.0.1']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    <<: *app
+    image: ethos-website:${RELEASE:-none}
+    pull_policy: never
+    restart: unless-stopped
+    stop_grace_period: 20s
+    # CMS uploads, while Cloudflare R2 isn't set up.
+    volumes:
+      - media:/app/media
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    environment:
+      SITE_HOST: ${SITE_HOST:?}
+      # The placeholder keeps the Caddyfile valid while REDIRECT_HOST is empty.
+      REDIRECT_HOST: ${REDIRECT_HOST:-http://redirect.invalid}
+    volumes:
+      # The folder, not the file: a mounted file wouldn't follow updates.
+      - ./caddy:/etc/caddy:ro
+      - caddy:/data
+
+  # One-off commands (migrations).
+  tools:
+    <<: *app
+    image: ethos-website:${RELEASE:-none}-tools
+    pull_policy: never
+    profiles: [tools]
+
+volumes:
+  db:
+  media:
+  caddy:

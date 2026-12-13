@@ -1,7 +1,8 @@
 # Ethos Recovery — website
 
-An exact, static copy of **ethosrecovery.com** (WordPress) built with Next.js and
-hosted on Vercel: the same design, text, URLs and behaviour.
+An exact copy of **ethosrecovery.com** (WordPress) built with Next.js and Payload CMS:
+the same design, text, URLs and behaviour. It runs on its own server; see
+[docs/SERVER.md](./docs/SERVER.md).
 
 ## How it works
 
@@ -60,8 +61,9 @@ loader crashes under Node 24.)
 
 Development creates and alters tables automatically. Production doesn't: the schema
 lives in `src/cms/migrations`. After changing the content model, run
-`npm run migrate:create <name>` and commit the new file. Deploys run
-`npm run migrate` before `npm run build`.
+`npm run migrate:create <name>` and commit the new file. Releases run
+`npm run db:prepare` before the build: it applies the migrations, and loads the imported
+content if the database is empty.
 
 ### Editing features
 
@@ -72,6 +74,9 @@ lives in `src/cms/migrations`. After changing the content model, run
   (`src/app/next/preview`, `src/cms/preview.ts`). Public visitors always get the
   published, prebuilt pages. Draft-mode cookies are `Secure`, so preview needs HTTPS
   in production (over plain http it only works with `next dev`).
+- **Scheduled publishing:** posts can be set to go live later. Something has to run the
+  due jobs: on the server `deploy/server.mjs` does, every minute. Vercel previews and
+  `npm start` don't, so nothing is published by itself there.
 - **Password reset emails:** sent over SMTP when `SMTP_HOST` is set (see
   Environment), otherwise printed to the server log. Set `PAYLOAD_SERVER_URL`, or
   reset links won't have the site address in them.
@@ -121,10 +126,12 @@ npm run lint
 | `PAYLOAD_SERVER_URL`                                                                        | Public address, e.g. `https://www.ethosrecovery.com`. Used for links in emails and live preview.                                                   |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME` | Email for password resets. Unset = printed to the server log.                                                                                      |
 | `GHL_SCORECARD_WEBHOOK_URL`                                                                 | GoHighLevel inbound webhook for the checklist's "email me my results" form. Without it, visitors still see their results, but the lead isn't sent. |
+| `ALLOW_SEARCH_ENGINES`                                                                      | `yes` lets Google list the site. Only for the real site, at go-live. Read at build time.                                                           |
 | `NEXT_PUBLIC_GTM_ID`                                                                        | Google Tag Manager. Leave unset until go-live, then `GTM-PC8G46L8`.                                                                                |
 | `NEXT_PUBLIC_SITE_URL`                                                                      | Only to override the default `https://www.ethosrecovery.com`.                                                                                      |
 
-## Go-live
+## Server and go-live
 
-See [SETUP-WALKTHROUGH.md](./SETUP-WALKTHROUGH.md). The site is hidden from search
-engines (`robots` in `src/app/layout.tsx` and `src/app/robots.ts`) until then.
+See [docs/SERVER.md](./docs/SERVER.md): setting up the server, releases, backups and the
+launch checklist. The site is hidden from search engines until `ALLOW_SEARCH_ENGINES=yes`
+is set (`src/lib/search-engines.ts`).
