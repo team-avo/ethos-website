@@ -79,6 +79,9 @@ export default buildConfig({
     // so local development stores uploads on disk.
     s3Storage({
       enabled: r2Enabled,
+      // Same database columns with and without R2. Otherwise migrations, which are
+      // created without it, miss a column and every upload fails once R2 is on.
+      alwaysInsertFields: true,
       collections: { media: true },
       bucket: process.env.R2_BUCKET || '',
       config: {
