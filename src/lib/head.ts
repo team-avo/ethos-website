@@ -1,8 +1,13 @@
 import type { Metadata } from 'next';
 import headsData from '@/content/heads.json';
 
-/** <head> data captured from the live site, per URL (see scripts/gen-content.py). */
-type Head = {
+/**
+ * <head> data per URL. Pages that aren't in the CMS yet use what was captured from the
+ * live site (src/content/heads.json). Posts and team profiles build theirs from the
+ * CMS (`docHead`): the imported WordPress head, with the editable SEO title and
+ * description taking priority.
+ */
+export type Head = {
   title: string;
   description?: string;
   ogType?: string;
@@ -21,10 +26,9 @@ type Head = {
 const heads = headsData as Record<string, Head>;
 
 const SITE_NAME = 'Ethos Recovery | Sober Living Community in Los Angeles';
+const ORIGIN = 'https://www.ethosrecovery.com';
 
-export function metadataFor(path: string): Metadata {
-  const head = heads[path];
-  if (!head) return {};
+export function headToMetadata(head: Head): Metadata {
   const common = {
     title: head.title,
     description: head.ogDescription,
@@ -54,16 +58,100 @@ export function metadataFor(path: string): Metadata {
   };
 }
 
-export function jsonLdFor(path: string): string | undefined {
-  return heads[path]?.jsonLd;
+/**
+ * Listing pages (blog, categories, tags) and their page 2, 3... keep their captured
+ * head. A page number or archive that didn't exist on WordPress (more posts, or a new
+ * category/tag made in the CMS) gets one built the way WordPress built them.
+ */
+function listingHead(path: string, archiveTitle?: string): Head | undefined {
+  if (heads[path]) return heads[path];
+  const m = path.match(/^(\/(?:blog|post\/(?:category|tag)\/[^/]+)\/)(?:page\/(\d+)\/)?$/);
+  if (!m) return undefined;
+  const [, base, n] = m;
+  const isTag = base.startsWith('/post/tag/');
+  const first: Head = heads[base] ?? {
+    title: `${archiveTitle ?? ''} – ${SITE_NAME}`,
+    ogType: 'website',
+    ogUrl: `${ORIGIN}${base}`,
+    canonical: isTag ? undefined : `${ORIGIN}${base}`,
+    noindex: isTag || undefined,
+  };
+  if (!n) return first;
+  const title =
+    base === '/blog/' ? first.title : first.title.replace(` – ${SITE_NAME}`, ` – Page ${n} – ${SITE_NAME}`);
+  const url = `${ORIGIN}${path}`;
+  return {
+    title,
+    ogType: 'website',
+    ogUrl: url,
+    image: first.image,
+    canonical: isTag ? undefined : url,
+    noindex: first.noindex,
+    jsonLd: first.jsonLd,
+  };
 }
 
-/**
- * URLs for the sitemap, as on the live site: everything indexable except listing pages 2+
- * and the empty "General" category.
- */
-export function sitemapEntries(): { path: string; modified?: string }[] {
-  return Object.entries(heads)
-    .filter(([path, head]) => !head.noindex && !/\/page\/\d+\/$|\/category\/general\/$/.test(path))
-    .map(([path, head]) => ({ path, modified: head.modified }));
+export function metadataFor(path: string, archiveTitle?: string): Metadata {
+  const head = heads[path] ?? listingHead(path, archiveTitle);
+  return head ? headToMetadata(head) : {};
 }
+
+export function jsonLdFor(path: string): string | undefined {
+  return (heads[path] ?? listingHead(path))?.jsonLd;
+}
+
+/** A CMS item's head: imported WordPress data, overridden by the editable SEO fields. */
+export function docHead(
+  path: string,
+  doc: {
+    title: string;
+    meta?: { title?: string | null; description?: string | null } | null;
+    legacyHead?: unknown;
+    publishedAt?: string;
+    updatedAt?: string;
+    section?: string;
+    image?: Head['image'];
+  },
+): Head {
+  const legacy =
+    doc.legacyHead && typeof doc.legacyHead === 'object' ? (doc.legacyHead as Partial<Head>) : null;
+  const url = `${ORIGIN}${path}`;
+  const base: Partial<Head> = legacy ?? {
+    ogType: 'article',
+    ogUrl: url,
+    canonical: url,
+    published: doc.publishedAt,
+    modified: doc.updatedAt,
+    section: doc.section,
+    image: doc.image,
+  };
+  return {
+    ...base,
+    title: doc.meta?.title || `${doc.title} – ${SITE_NAME}`,
+    description: doc.meta?.description || undefined,
+  };
+}
+
+/** Every indexable URL, as on the live site, minus listing pages 2+ and empty "General". */
+export function sitemapEntries(
+  cmsDocs: { path: string; modified?: string }[],
+): { path: string; modified?: string }[] {
+  const fromCms = new Map(cmsDocs.map((d) => [d.path, d]));
+  const isCmsPath = (p: string) => /^\/(post|team)\/[^/]+\/$/.test(p) && !p.startsWith('/post/category') && !p.startsWith('/post/tag');
+  const entries: { path: string; modified?: string }[] = [];
+  for (const [path, head] of Object.entries(heads)) {
+    if (head.noindex || /\/page\/\d+\/$|\/category\/general\/$/.test(path)) continue;
+    if (isCmsPath(path)) {
+      // Keep the live sitemap's order; drop posts/profiles no longer published.
+      const doc = fromCms.get(path);
+      if (doc) entries.push(doc);
+      fromCms.delete(path);
+      continue;
+    }
+    entries.push({ path, modified: head.modified });
+  }
+  // Posts and profiles created in the CMS.
+  entries.push(...fromCms.values());
+  return entries;
+}
+

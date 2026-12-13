@@ -1,6 +1,5 @@
 import type { ImgHTMLAttributes } from 'react';
 import pagesData from '@/content/pages.json';
-import teamData from '@/content/team.json';
 
 /** Attributes of an <img>, as the live site renders it (srcset included). */
 export type LiveImage = ImgHTMLAttributes<HTMLImageElement>;
@@ -34,4 +33,3 @@ export function getPage(slug: PageSlug): StandardPage {
   return pages[slug];
 }
 
-export const team = teamData as unknown as TeamMember[];

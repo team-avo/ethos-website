@@ -1,8 +1,12 @@
-import { sidebar } from '@/lib/posts';
+type Link = { label: string; href: string };
 
 const group = 'wp-block-group is-layout-flow wp-block-group-is-layout-flow';
 
-export function BlogSidebar() {
+export function BlogSidebar({
+  sidebar,
+}: {
+  sidebar: { recent: Link[]; categories: Link[] };
+}) {
   return (
     <aside role="complementary" className="w-full desktop:w-80 shrink-0">
       <section className="widget widget_block">
