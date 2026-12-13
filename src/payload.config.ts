@@ -15,6 +15,7 @@ import { Posts } from './cms/collections/Posts';
 import { Team } from './cms/collections/Team';
 import { Blog } from './cms/globals/Blog';
 import { livePreview } from './cms/preview';
+import { isInternalRequest } from './lib/internal';
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -60,6 +61,10 @@ export default buildConfig({
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   graphQL: { disable: true },
+  jobs: {
+    // Scheduled publishing. On the server, deploy/server.mjs runs due jobs every minute.
+    access: { run: ({ req }) => Boolean(req.user) || isInternalRequest(req.headers) },
+  },
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URL || '' },
@@ -79,6 +84,9 @@ export default buildConfig({
     // so local development stores uploads on disk.
     s3Storage({
       enabled: r2Enabled,
+      // Same database columns with and without R2. Otherwise migrations, which are
+      // created without it, miss a column and every upload fails once R2 is on.
+      alwaysInsertFields: true,
       collections: { media: true },
       bucket: process.env.R2_BUCKET || '',
       config: {

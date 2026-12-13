@@ -1,6 +1,8 @@
 import type { CollectionConfig } from 'payload';
 import { adminOnly } from '../access';
 
+const webp = { format: 'webp', options: { quality: 82 } } as const;
+
 /**
  * Images and files uploaded in the CMS. Stored in Cloudflare R2 when the R2 env vars
  * are set (see payload.config.ts), on local disk otherwise (development).
@@ -20,13 +22,15 @@ export const Media: CollectionConfig = {
   ],
   upload: {
     mimeTypes: ['image/*', 'application/pdf'],
-    // Widths for responsive srcset; originals are kept too.
+    // Widths for responsive srcset. `formatOptions` below only covers the full-size image.
     imageSizes: [
-      { name: 'small', width: 400 },
-      { name: 'medium', width: 768 },
-      { name: 'large', width: 1200 },
-      { name: 'xlarge', width: 1920 },
+      { name: 'small', width: 400, formatOptions: webp },
+      { name: 'medium', width: 768, formatOptions: webp },
+      { name: 'large', width: 1200, formatOptions: webp },
+      { name: 'xlarge', width: 1920, formatOptions: webp },
     ],
-    formatOptions: { format: 'webp', options: { quality: 82 } },
+    formatOptions: webp,
+    // Photos straight from a camera are far larger than any screen needs.
+    resizeOptions: { width: 2560, withoutEnlargement: true },
   },
 };

@@ -10,6 +10,7 @@ import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { PhoneCtaBar } from '@/components/layout/PhoneCtaBar';
 import { business } from '@/data/business';
+import { allowSearchEngines } from '@/lib/search-engines';
 
 /*
   The public site's <html> document: live CSS, header, footer, call bar, tracking.
@@ -46,11 +47,8 @@ export const siteMetadata: Metadata = {
     images: [business.heroImage.src],
   },
   robots: {
-    // Still a staging/preview environment until Khush signs off on the
-    // rebuild. Flip to true once we're ready to compete with the live
-    // WordPress site for the brand's search traffic.
-    index: false,
-    follow: false,
+    index: allowSearchEngines,
+    follow: allowSearchEngines,
   },
 };
 

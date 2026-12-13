@@ -46,3 +46,6 @@ next-env.d.ts
 
 # Payload uploads stored on local disk in development (production uses R2)
 /media
+
+# Which release the server runs (deploy/site)
+/.deploy

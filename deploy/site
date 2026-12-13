@@ -1,0 +1,276 @@
+#!/usr/bin/env bash
+#
+# Runs the website on its server. See docs/SERVER.md.
+#
+#   deploy/site deploy [version]   release a version (branch, tag or commit; default: main)
+#   deploy/site rollback           go back to the previous release
+#   deploy/site backup             back up the database now
+#   deploy/site check-backup       prove the newest backup restores, in a scratch database
+#   deploy/site restore <file>     replace the database with a backup
+#   deploy/site status | logs | restart
+#
+set -Eeuo pipefail
+umask 077
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+ENV_FILE=.env.production
+STATE=.deploy # current and previous release names
+BACKUPS=${BACKUP_DIR:-../backups}
+KEEP_BACKUP_DAYS=14
+KEEP_RELEASES=3
+IMAGE=ethos-website
+
+say() { printf '\n==> %s\n' "$*"; }
+die() { printf '\nERROR: %s\n' "$*" >&2; exit 1; }
+
+[ -f "$ENV_FILE" ] || die "$ENV_FILE is missing. Copy deploy/env.example and fill it in."
+mkdir -p "$STATE" "$BACKUPS"
+
+setting() { sed -n "s/^$1=//p" "$ENV_FILE" | tail -n 1; }
+current() { cat "$STATE/current" 2>/dev/null || true; }
+previous() { cat "$STATE/previous" 2>/dev/null || true; }
+
+compose() {
+  RELEASE="${RELEASE:-$(current)}" docker compose -f deploy/compose.yml --env-file "$ENV_FILE" "$@"
+}
+sql() { compose exec -T db psql -qAtX -v ON_ERROR_STOP=1 -U site -d "$1" -c "$2" </dev/null; }
+
+# One deploy, backup or restore at a time.
+lock() {
+  exec 9>"$STATE/lock"
+  flock -w "${1:-5}" 9 || die "Another deploy, backup or restore is running."
+}
+
+start_db() { compose --progress quiet up -d --wait db; }
+
+has_data() { [ "$(sql site "select to_regclass('public.posts') is not null")" = t ]; }
+
+# --- backups ---------------------------------------------------------------------------
+
+save_backup() { # <label>
+  local file="$BACKUPS/site-$(date -u +%Y%m%d-%H%M%S)-$1.dump"
+  compose exec -T db pg_dump -U site -Fc site >"$file.partial" || { rm -f "$file.partial"; die "Backup failed."; }
+  compose exec -T db pg_restore --list <"$file.partial" >/dev/null || die "Backup is unreadable: $file.partial"
+  mv "$file.partial" "$file"
+  echo "Saved $file ($(du -h "$file" | cut -f1))"
+  LAST_BACKUP=$file
+}
+
+newest_backup() { ls -1 "$BACKUPS"/site-*.dump 2>/dev/null | sort | tail -n 1; }
+
+cmd_backup() {
+  lock 1800
+  start_db
+  save_backup daily
+  if [ -n "$(setting R2_BACKUP_BUCKET)" ]; then
+    compose exec -T app node deploy/upload-backup.mjs "$(basename "$LAST_BACKUP")" <"$LAST_BACKUP" ||
+      die "The backup is on this server, but copying it to R2 failed."
+  else
+    echo "R2_BACKUP_BUCKET isn't set, so this backup exists only on this server."
+  fi
+  find "$BACKUPS" -name 'site-*.dump' -mtime +"$KEEP_BACKUP_DAYS" -delete
+  local ping; ping=$(setting BACKUP_PING_URL)
+  if [ -n "$ping" ]; then curl -fsS -m 20 --retry 3 -o /dev/null "$ping" || echo "Could not reach BACKUP_PING_URL."; fi
+}
+
+counts() {
+  sql "$1" "select 'posts ' || (select count(*) from posts) || ', team ' || (select count(*) from team)
+    || ', users ' || (select count(*) from users) || ', media ' || (select count(*) from media)"
+}
+
+cmd_check_backup() {
+  lock 1800
+  start_db
+  local file; file=$(newest_backup)
+  [ -n "$file" ] || die "There are no backups in $BACKUPS."
+  say "Restoring $(basename "$file") into a scratch database"
+  sql postgres 'drop database if exists restore_check'
+  sql postgres 'create database restore_check'
+  local ok=1
+  compose exec -T db pg_restore -U site -d restore_check --no-owner --exit-on-error <"$file" || ok=0
+  if [ $ok = 1 ]; then
+    echo "Backup:   $(counts restore_check)"
+    echo "Live now: $(counts site)"
+    [ "$(sql restore_check 'select count(*) > 0 from posts')" = t ] || ok=0
+  fi
+  sql postgres 'drop database if exists restore_check'
+  [ $ok = 1 ] || die "The newest backup does NOT restore properly."
+  echo "The newest backup restores."
+}
+
+cmd_restore() {
+  local file=${1:-}
+  [ -f "$file" ] || die "Usage: deploy/site restore <file>. Backups: $(ls "$BACKUPS" 2>/dev/null | tr '\n' ' ')"
+  lock
+  start_db
+  compose exec -T db pg_restore --list <"$file" >/dev/null || die "$file isn't a readable backup."
+  echo "This replaces the whole CMS database with $(basename "$file")."
+  echo "Live now: $(counts site 2>/dev/null || echo unknown)"
+  if [ "${YES:-}" != 1 ]; then
+    read -r -p 'Type "restore" to continue: ' answer
+    [ "$answer" = restore ] || die "Nothing was changed."
+  fi
+  if has_data; then say "Backing up the current database first"; save_backup before-restore; fi
+  say "Restoring"
+  compose stop app
+  # Into a new database first, so a failed restore leaves the current one untouched.
+  sql postgres 'drop database if exists site_new'
+  sql postgres 'create database site_new'
+  if ! compose exec -T db pg_restore -U site -d site_new --no-owner --exit-on-error <"$file"; then
+    sql postgres 'drop database if exists site_new'
+    compose start app
+    die "The restore failed. The database was not changed."
+  fi
+  # An older backup may miss database changes that this release needs.
+  if ! compose run --rm --no-deps -T -e "DATABASE_URL=postgres://site:$(setting DB_PASSWORD)@db:5432/site_new" \
+    app npm run migrate </dev/null; then
+    sql postgres 'drop database if exists site_new with (force)'
+    compose start app
+    die "The backup doesn't fit this release. The database was not changed."
+  fi
+  sql postgres 'drop database site with (force)'
+  sql postgres 'alter database site_new rename to site'
+  compose up -d --wait app
+  echo "Restored: $(counts site)"
+}
+
+# --- releases --------------------------------------------------------------------------
+
+switch_to() { # <release>: start it, and report whether it works
+  RELEASE=$1 compose up -d --remove-orphans --wait --wait-timeout 180 db app caddy || return 1
+  # Its settings may have changed too; if they're wrong, it keeps the old ones.
+  compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile </dev/null 2>/dev/null ||
+    echo "WARNING: the web server kept its old settings; check deploy/caddy/Caddyfile."
+}
+
+# Starts a release next to the running one, without visitors, to see whether it works.
+try_release() { # <release>
+  local health=starting
+  docker rm -f ethos-try >/dev/null 2>&1 || true
+  RELEASE=$1 compose run -d --no-deps --name ethos-try app >/dev/null
+  for _ in $(seq 60); do
+    health=$(docker inspect -f '{{.State.Status}} {{.State.Health.Status}}' ethos-try)
+    case $health in "running starting") sleep 2 ;; *) break ;; esac
+  done
+  [ "$health" = "running healthy" ] || docker logs --tail 40 ethos-try
+  docker rm -f ethos-try >/dev/null
+  [ "$health" = "running healthy" ]
+}
+
+build_release() { # <release>
+  local settings db_ip
+  settings=$(mktemp)
+  # shellcheck disable=SC2064
+  trap "rm -f '$settings'" EXIT
+  db_ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$(compose ps -q db)")
+  grep -vE '^(DATABASE_URL|PAYLOAD_SERVER_URL|DB_PASSWORD)=' "$ENV_FILE" >"$settings"
+  printf 'DATABASE_URL=postgres://site:%s@%s:5432/site\nPAYLOAD_SERVER_URL=https://%s\n' \
+    "$(setting DB_PASSWORD)" "$db_ip" "$(setting SITE_HOST)" >>"$settings"
+  docker build --network host --secret "id=env,src=$settings" --build-arg "RELEASE=$1" -t "$IMAGE:$1" .
+  rm -f "$settings"
+}
+
+remove_old_releases() {
+  docker images "$IMAGE" --format '{{.Tag}}' | grep -v -- '-tools$' | sort -r | tail -n +$((KEEP_RELEASES + 1)) |
+    while read -r tag; do
+      if [ "$tag" != "$(current)" ] && [ "$tag" != "$(previous)" ]; then docker rmi "$IMAGE:$tag" >/dev/null || true; fi
+    done
+  # Left behind when a release fails halfway.
+  docker images "$IMAGE" --format '{{.Tag}}' | { grep -- '-tools$' || true; } |
+    while read -r tag; do docker rmi "$IMAGE:$tag" >/dev/null || true; done
+  docker image prune -f >/dev/null
+  docker builder prune -f --filter until=336h >/dev/null
+}
+
+cmd_deploy() {
+  lock
+  local version=${1:-main}
+  say "Getting $version"
+  git fetch -q --tags --prune origin
+  # A branch means its newest version on GitHub.
+  if git rev-parse -q --verify "origin/$version^{commit}" >/dev/null; then version="origin/$version"; fi
+  git checkout -q --detach "$version" || die "No such version: $version"
+  # Continue with the script of the version being released.
+  exec deploy/site release-checked-out-version
+}
+
+cmd_release() {
+  lock
+  local release old
+  release="$(date -u +%Y%m%d-%H%M%S)-$(git rev-parse --short HEAD)"
+  old=$(current)
+  git log -1 --format='%h %s (%an, %ad)' --date=short
+
+  trap 'printf "\nERROR: The release failed (see above). The site itself was not changed.\n" >&2' ERR
+  say "Preparing $release"
+  docker build --target tools -t "$IMAGE:$release-tools" .
+  RELEASE=$release start_db
+  if has_data; then save_backup before-release; fi
+
+  say "Updating the database"
+  RELEASE=$release compose run --rm -T tools npm run db:prepare </dev/null
+
+  say "Building the website (the current one stays up)"
+  build_release "$release"
+  docker rmi "$IMAGE:$release-tools" >/dev/null
+
+  say "Checking that it starts"
+  try_release "$release" || die "The new version doesn't start. The site itself was not changed."
+
+  say "Switching to $release"
+  trap - ERR
+  if ! switch_to "$release"; then
+    RELEASE=$release compose logs --tail 40 app || true
+    [ -n "$old" ] || die "The site didn't start."
+    say "It didn't start. Going back to $old"
+    switch_to "$old"
+    die "The release failed; $old is running again."
+  fi
+  echo "$release" >"$STATE/current"
+  if [ -n "$old" ]; then echo "$old" >"$STATE/previous"; fi
+  remove_old_releases
+  say "Live: $release at https://$(setting SITE_HOST)"
+}
+
+cmd_rollback() {
+  lock
+  local now back
+  now=$(current) back=$(previous)
+  [ -n "$back" ] || die "There is no previous release."
+  docker image inspect "$IMAGE:$back" >/dev/null 2>&1 || die "The image of $back is gone. Use: deploy/site deploy ${back##*-}"
+  say "Going back from $now to $back"
+  switch_to "$back" || { switch_to "$now"; die "$back doesn't start; $now is running again."; }
+  echo "$back" >"$STATE/current"
+  echo "$now" >"$STATE/previous"
+  echo "Live: $back. Content and the database are unchanged."
+}
+
+cmd_status() {
+  compose ps
+  echo
+  echo "Release:       $(current) (previous: $(previous))"
+  echo "Newest backup: $(basename "$(newest_backup)" 2>/dev/null)"
+  echo "Disk:          $(df -h . | awk 'NR==2 {print $4 " free of " $2}')"
+}
+
+main() {
+  local command=${1:-help}
+  [ $# -gt 0 ] && shift
+  case $command in
+    deploy) cmd_deploy "$@" ;;
+    release-checked-out-version) cmd_release ;;
+    rollback) cmd_rollback ;;
+    backup) cmd_backup ;;
+    check-backup) cmd_check_backup ;;
+    restore) cmd_restore "$@" ;;
+    status) cmd_status ;;
+    logs) compose logs --tail 200 -f "${1:-app}" ;;
+    # Recreated, so changes in .env.production are picked up.
+    restart) lock; compose up -d --force-recreate --wait app caddy ;;
+    *) sed -n '3,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' ;;
+  esac
+}
+
+# Read the whole file before running: a deploy replaces it.
+main "$@"
+exit

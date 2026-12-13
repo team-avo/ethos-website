@@ -1,5 +1,9 @@
 # Ethos Recovery → Vercel: setup walkthrough
 
+> **Outdated.** The site now runs on its own server, with a CMS. Use
+> [docs/SERVER.md](./docs/SERVER.md) to set it up and to go live. This guide describes the
+> earlier plan, a static site on Vercel.
+
 This guide takes the finished site (in this `ethos-website/` folder) and gets it
 live on **your** Vercel account, as a private preview first, then — only when you
 decide — on the real `ethosrecovery.com` domain.

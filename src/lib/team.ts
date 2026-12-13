@@ -2,7 +2,7 @@
 import type { Team as TeamDoc } from '@/payload-types';
 import { cms } from '@/lib/cms';
 import { docHead, type Head } from '@/lib/head';
-import { legacyImage, mediaImage } from '@/lib/images';
+import { legacyImage, mediaFields, mediaImage } from '@/lib/images';
 import type { TeamMember } from '@/lib/pages';
 import { richTextToHTML } from '@/lib/richtext-html';
 
@@ -15,10 +15,12 @@ export async function getTeamMember(
   const { docs } = await payload.find({
     collection: 'team',
     draft,
-    where: draft ? { slug: { equals: slug } } : { slug: { equals: slug }, _status: { equals: 'published' } },
+    where: draft
+      ? { slug: { equals: slug } }
+      : { slug: { equals: slug }, _status: { equals: 'published' } },
     limit: 1,
     depth: 1,
-    populate: { media: { url: true, alt: true, width: true, height: true, sizes: true } },
+    populate: { media: mediaFields },
   });
   const doc = docs[0] as TeamDoc | undefined;
   if (!doc) return undefined;

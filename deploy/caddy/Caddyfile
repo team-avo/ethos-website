@@ -1,0 +1,37 @@
+# Web server: HTTPS certificates (automatic), compression, and the website behind it.
+
+{$SITE_HOST} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+		-X-Powered-By
+	}
+
+	# Other sites can't show the editor inside their pages.
+	@admin path /admin /admin/*
+	header @admin X-Frame-Options "SAMEORIGIN"
+
+	# Imported images never change under the same name: let browsers and Cloudflare keep
+	# them for a month.
+	@images path /images/* /wp-content/uploads/*
+	header @images >Cache-Control "public, max-age=2592000"
+
+	# Images uploaded in the CMS: one day.
+	@uploads path /api/media/file/*
+	header @uploads >Cache-Control "public, max-age=86400"
+
+	reverse_proxy app:3000 {
+		# Visitors wait a few seconds during a release instead of seeing an error.
+		lb_try_duration 60s
+		lb_try_interval 500ms
+	}
+}
+
+# The address without www (or with, if the site runs without it).
+{$REDIRECT_HOST} {
+	redir https://{$SITE_HOST}{uri} permanent
+}

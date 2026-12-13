@@ -33,6 +33,11 @@ export const Users: CollectionConfig = {
     // Lock the account for 10 minutes after 5 wrong passwords.
     maxLoginAttempts: 5,
     lockTime: 10 * 60 * 1000,
+    cookies: {
+      sameSite: 'Lax',
+      // Never send the login over plain http. Off in development, which has no https.
+      secure: Boolean(process.env.PAYLOAD_SERVER_URL?.startsWith('https://')),
+    },
     forgotPassword: {
       // Reset links work for 1 hour.
       expiration: 60 * 60 * 1000,
