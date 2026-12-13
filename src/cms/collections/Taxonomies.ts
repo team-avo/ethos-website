@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload';
+import { adminOnly } from '../access';
 import { revalidateOnChange, revalidateOnDelete } from '../hooks/revalidate';
 import { slugField } from '../fields/slug';
 
@@ -6,7 +7,7 @@ import { slugField } from '../fields/slug';
 export const Categories: CollectionConfig = {
   slug: 'categories',
   admin: { useAsTitle: 'title', group: 'Blog' },
-  access: { read: () => true },
+  access: { read: () => true, delete: adminOnly },
   hooks: { afterChange: [revalidateOnChange], afterDelete: [revalidateOnDelete] },
   fields: [
     { name: 'title', type: 'text', required: true },
@@ -23,7 +24,7 @@ export const Categories: CollectionConfig = {
 export const Tags: CollectionConfig = {
   slug: 'tags',
   admin: { useAsTitle: 'title', group: 'Blog' },
-  access: { read: () => true },
+  access: { read: () => true, delete: adminOnly },
   hooks: { afterChange: [revalidateOnChange], afterDelete: [revalidateOnDelete] },
   fields: [{ name: 'title', type: 'text', required: true }, slugField()],
 };

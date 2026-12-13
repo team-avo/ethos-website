@@ -412,6 +412,10 @@ export interface Team {
 export interface User {
   id: number;
   name?: string | null;
+  /**
+   * Editors write, edit and publish. Admins can also delete and manage people.
+   */
+  role?: ('editor' | 'admin') | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -760,6 +764,7 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  role?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;

@@ -23,18 +23,18 @@ hosted on Vercel: the same design, text, URLs and behaviour.
 
 ## Where things are
 
-| What | Where |
-|---|---|
-| Header, menus, footer, call bar | `src/components/layout/`, menu items in `src/data/nav.ts` |
-| Home page | `src/app/page.tsx`, text in `src/data/{programs,partners,testimonials}.ts` |
-| Phone, address, map | `src/data/business.ts` |
-| Contact, 404 | `src/app/contact/page.tsx`, `src/app/not-found.tsx` |
-| All other pages | `src/content/pages.json`, rendered by `src/components/templates/StandardPage.tsx` |
+| What                                      | Where                                                                                                  |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Header, menus, footer, call bar           | `src/components/layout/`, menu items in `src/data/nav.ts`                                              |
+| Home page                                 | `src/app/page.tsx`, text in `src/data/{programs,partners,testimonials}.ts`                             |
+| Phone, address, map                       | `src/data/business.ts`                                                                                 |
+| Contact, 404                              | `src/app/contact/page.tsx`, `src/app/not-found.tsx`                                                    |
+| All other pages                           | `src/content/pages.json`, rendered by `src/components/templates/StandardPage.tsx`                      |
 | Articles, categories, tags, team profiles | **the CMS** (`/admin/`); content model in `src/cms/`, read by `src/lib/posts.ts` and `src/lib/team.ts` |
-| Blog, category and tag lists | `src/components/templates/ListingPage.tsx` (newest first, from the CMS) |
-| Article body HTML | `src/lib/richtext-html.ts` (CMS rich text, rendered with WordPress's markup) |
-| Titles, descriptions, structured data | `src/content/heads.json` |
-| Redirects from old URLs | `src/data/redirects.ts` |
+| Blog, category and tag lists              | `src/components/templates/ListingPage.tsx` (newest first, from the CMS)                                |
+| Article body HTML                         | `src/lib/richtext-html.ts` (CMS rich text, rendered with WordPress's markup)                           |
+| Titles, descriptions, structured data     | `src/content/heads.json`                                                                               |
+| Redirects from old URLs                   | `src/data/redirects.ts`                                                                                |
 
 ## CMS (local development)
 
@@ -75,6 +75,11 @@ lives in `src/cms/migrations`. After changing the content model, run
 - **Password reset emails:** sent over SMTP when `SMTP_HOST` is set (see
   Environment), otherwise printed to the server log. Set `PAYLOAD_SERVER_URL`, or
   reset links won't have the site address in them.
+- **Roles** (`src/cms/access.ts`): _editors_ write, edit, publish and unpublish, and can
+  change their own name and password. _Admins_ can also delete and manage people (Users
+  in `/admin/`). New people are editors unless an admin picks otherwise; the first
+  account on a new site is always an admin. Admins can't demote or delete themselves, so
+  there is always one left.
 - **Security:** with `PAYLOAD_SERVER_URL` set, Payload only accepts the login cookie
   on requests from the site itself (CSRF protection). Accounts lock for 10 minutes
   after 5 wrong passwords.
@@ -108,16 +113,16 @@ npm run lint
 
 ## Environment
 
-| Variable | Purpose |
-|---|---|
-| `DATABASE_URL` | Postgres for the CMS. Needed at build time too (pages are prerendered from it). |
-| `PAYLOAD_SECRET` | Long random string; signs CMS login sessions. |
-| `R2_BUCKET`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Cloudflare R2 for CMS uploads. Unset = uploads go to local disk (development only). |
-| `PAYLOAD_SERVER_URL` | Public address, e.g. `https://www.ethosrecovery.com`. Used for links in emails and live preview. |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME` | Email for password resets. Unset = printed to the server log. |
-| `GHL_SCORECARD_WEBHOOK_URL` | GoHighLevel inbound webhook for the checklist's "email me my results" form. Without it, visitors still see their results, but the lead isn't sent. |
-| `NEXT_PUBLIC_GTM_ID` | Google Tag Manager. Leave unset until go-live, then `GTM-PC8G46L8`. |
-| `NEXT_PUBLIC_SITE_URL` | Only to override the default `https://www.ethosrecovery.com`. |
+| Variable                                                                                    | Purpose                                                                                                                                            |
+| ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                                                              | Postgres for the CMS. Needed at build time too (pages are prerendered from it).                                                                    |
+| `PAYLOAD_SECRET`                                                                            | Long random string; signs CMS login sessions.                                                                                                      |
+| `R2_BUCKET`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`                      | Cloudflare R2 for CMS uploads. Unset = uploads go to local disk (development only).                                                                |
+| `PAYLOAD_SERVER_URL`                                                                        | Public address, e.g. `https://www.ethosrecovery.com`. Used for links in emails and live preview.                                                   |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME` | Email for password resets. Unset = printed to the server log.                                                                                      |
+| `GHL_SCORECARD_WEBHOOK_URL`                                                                 | GoHighLevel inbound webhook for the checklist's "email me my results" form. Without it, visitors still see their results, but the lead isn't sent. |
+| `NEXT_PUBLIC_GTM_ID`                                                                        | Google Tag Manager. Leave unset until go-live, then `GTM-PC8G46L8`.                                                                                |
+| `NEXT_PUBLIC_SITE_URL`                                                                      | Only to override the default `https://www.ethosrecovery.com`.                                                                                      |
 
 ## Go-live
 

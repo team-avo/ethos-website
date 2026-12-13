@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload';
+import { adminOnly } from '../access';
 
 /**
  * Images and files uploaded in the CMS. Stored in Cloudflare R2 when the R2 env vars
@@ -8,7 +9,7 @@ import type { CollectionConfig } from 'payload';
 export const Media: CollectionConfig = {
   slug: 'media',
   admin: { group: 'Content' },
-  access: { read: () => true },
+  access: { read: () => true, delete: adminOnly },
   fields: [
     {
       name: 'alt',
