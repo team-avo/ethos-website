@@ -1,5 +1,6 @@
 import { draftMode } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { isPreviewPath } from '@/cms/preview';
 import { cms } from '@/lib/cms';
 
 /**
@@ -8,8 +9,7 @@ import { cms } from '@/lib/cms';
  */
 export async function GET(request: Request): Promise<Response> {
   const path = new URL(request.url).searchParams.get('path') ?? '';
-  // Only our own article/profile pages: no open redirects.
-  if (!/^\/(post|team)\/[a-z0-9-]+\/$/.test(path)) {
+  if (!isPreviewPath(path)) {
     return new Response('Invalid preview path.', { status: 400 });
   }
   const payload = await cms();

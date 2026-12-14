@@ -36,6 +36,8 @@ hosted on Vercel: the same design, text, URLs and behaviour.
 | Titles, descriptions, structured data     | `src/content/heads.json`                                                                               |
 | Redirects from old URLs                   | `src/data/redirects.ts`                                                                                |
 
+Pages are moving into the CMS one at a time; see [docs/PAGES.md](docs/PAGES.md).
+
 ## CMS (local development)
 
 ```bash

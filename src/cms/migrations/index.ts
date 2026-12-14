@@ -1,6 +1,7 @@
 import * as migration_20261210_134149_initial from './20261210_134149_initial';
 import * as migration_20261213_094555_user_roles from './20261213_094555_user_roles';
 import * as migration_20261213_193016_media_storage from './20261213_193016_media_storage';
+import * as migration_20261214_083416_pages from './20261214_083416_pages';
 
 export const migrations = [
   {
@@ -16,6 +17,11 @@ export const migrations = [
   {
     up: migration_20261213_193016_media_storage.up,
     down: migration_20261213_193016_media_storage.down,
-    name: '20261213_193016_media_storage'
+    name: '20261213_193016_media_storage',
+  },
+  {
+    up: migration_20261214_083416_pages.up,
+    down: migration_20261214_083416_pages.down,
+    name: '20261214_083416_pages'
   },
 ];
