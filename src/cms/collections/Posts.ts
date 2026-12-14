@@ -18,7 +18,9 @@ export const Posts: CollectionConfig = {
   },
   access: { read: publishedOrLoggedIn, delete: adminOnly },
   hooks: { afterChange: [revalidateOnChange], afterDelete: [revalidateOnDelete] },
-  defaultSort: '-publishedAt',
+  // The second field also sorts a document's versions. Without it, restoring an old version
+  // left Publish greyed out, because Payload gives the restored copy its original date.
+  defaultSort: ['-publishedAt', '-updatedAt'],
   versions: {
     maxPerDoc: 30,
     drafts: { autosave: { interval: 1500 }, schedulePublish: true },

@@ -17,7 +17,9 @@ export const Team: CollectionConfig = {
   },
   access: { read: publishedOrLoggedIn, delete: adminOnly },
   hooks: { afterChange: [revalidateOnChange], afterDelete: [revalidateOnDelete] },
-  defaultSort: 'order',
+  // The second field also sorts a document's versions. Without it, restoring an old version
+  // left Publish greyed out, because Payload gives the restored copy its original date.
+  defaultSort: ['order', '-updatedAt'],
   versions: { maxPerDoc: 20, drafts: { autosave: { interval: 1500 } } },
   fields: [
     { name: 'name', type: 'text', required: true },

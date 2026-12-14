@@ -22,7 +22,9 @@ export const Pages: CollectionConfig = {
   },
   access: { read: publishedOrLoggedIn, delete: adminOnly },
   hooks: { afterChange: [revalidateOnChange], afterDelete: [revalidateOnDelete] },
-  defaultSort: 'title',
+  // The second field also sorts a document's versions. Without it, restoring an old version
+  // left Publish greyed out, because Payload gives the restored copy its original date.
+  defaultSort: ['title', '-updatedAt'],
   versions: {
     maxPerDoc: 30,
     drafts: { autosave: { interval: 1500 }, schedulePublish: true },
