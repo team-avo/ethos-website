@@ -11,17 +11,18 @@ editor (`src/data/coded-pages.ts`). The home page is still in code.
 
 ## Where things are
 
-| What                          | File                                     | On another site        |
-| ----------------------------- | ---------------------------------------- | ---------------------- |
-| The sections and their fields | `src/cms/blocks/index.ts`                | copy                   |
-| The Pages collection          | `src/cms/collections/Pages.ts`           | copy                   |
-| YouTube and Vimeo addresses   | `src/cms/video.ts`                       | copy                   |
-| Reading pages                 | `src/lib/cms-pages.ts`                   | copy                   |
-| The route                     | `src/app/(frontend)/[...path]/page.tsx`  | copy, use its layout   |
-| **How the sections look**     | `src/components/blocks/PageSections.tsx` | **redraw**             |
-| Their styles (`.page-*`)      | `src/styles/globals.css`                 | **redraw**             |
-| Addresses answered by code    | `src/data/coded-pages.ts`                | **write its own list** |
-| Moving WordPress pages        | `src/cms/import/htmlToSections.ts`       | only from WordPress    |
+| What                          | File                                     | On another site         |
+| ----------------------------- | ---------------------------------------- | ----------------------- |
+| The sections and their fields | `src/cms/blocks/index.ts`                | copy                    |
+| The Pages collection          | `src/cms/collections/Pages.ts`           | copy                    |
+| Editor fixes, SEO helpers     | `src/cms/editor/`, `src/cms/seo.ts`      | copy, change the domain |
+| YouTube and Vimeo addresses   | `src/cms/video.ts`                       | copy                    |
+| Reading pages                 | `src/lib/cms-pages.ts`                   | copy                    |
+| The route                     | `src/app/(frontend)/[...path]/page.tsx`  | copy, use its layout    |
+| **How the sections look**     | `src/components/blocks/PageSections.tsx` | **redraw**              |
+| Their styles (`.page-*`)      | `src/styles/globals.css`                 | **redraw**              |
+| Addresses answered by code    | `src/data/coded-pages.ts`                | **write its own list**  |
+| Moving WordPress pages        | `src/cms/import/htmlToSections.ts`       | only from WordPress     |
 
 Also needed there: the photo helpers in `src/lib/images.ts`, the preview routes in
 `src/app/next/`, `src/cms/preview.ts`, `src/cms/access.ts`, `src/cms/hooks/revalidate.ts`,

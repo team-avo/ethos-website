@@ -1,7 +1,7 @@
 import type { LivePreviewConfig, PayloadRequest } from 'payload';
 
 /** Public pages that have a draft preview, by collection. */
-const PATHS: Record<string, (slug: string) => string> = {
+export const PATHS: Record<string, (slug: string) => string> = {
   posts: (slug) => `/post/${slug}/`,
   team: (slug) => `/team/${slug}/`,
   pages: (slug) => `/${slug}/`,

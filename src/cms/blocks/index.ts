@@ -15,6 +15,7 @@ import {
   UnorderedListFeature,
   lexicalEditor,
 } from '@payloadcms/richtext-lexical';
+import { TripleClickFeature } from '../editor/tripleClick';
 import { videoEmbed } from '../video';
 
 /*
@@ -39,6 +40,7 @@ export const pageTextEditor = lexicalEditor({
     BlockquoteFeature(),
     AlignFeature(),
     HorizontalRuleFeature(),
+    TripleClickFeature(),
   ],
 });
 

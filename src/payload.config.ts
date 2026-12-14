@@ -16,6 +16,7 @@ import { Posts } from './cms/collections/Posts';
 import { Team } from './cms/collections/Team';
 import { Blog } from './cms/globals/Blog';
 import { livePreview } from './cms/preview';
+import { generateDescription, generateURL } from './cms/seo';
 import { databaseURL } from './cms/preview-database';
 import { databaseStorage } from './cms/storage/databaseStorage';
 
@@ -102,7 +103,8 @@ export default buildConfig({
       collections: ['pages', 'posts', 'team'],
       uploadsCollection: 'media',
       generateTitle: ({ doc }) => `${doc?.title ?? doc?.name ?? ''} | Ethos Recovery`,
-      generateDescription: ({ doc }) => doc?.excerpt ?? '',
+      generateDescription,
+      generateURL,
     }),
     mediaStorage,
   ],

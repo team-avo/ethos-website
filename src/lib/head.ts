@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import headsData from '@/content/heads.json';
 import { isCodedPage } from '@/data/coded-pages';
+import { mediaURL } from '@/lib/images';
+import type { Media } from '@/payload-types';
 
 /**
  * <head> data per URL. Pages that aren't in the CMS yet use what was captured from the
@@ -108,7 +110,11 @@ export function docHead(
   path: string,
   doc: {
     title: string;
-    meta?: { title?: string | null; description?: string | null } | null;
+    meta?: {
+      title?: string | null;
+      description?: string | null;
+      image?: number | Media | null;
+    } | null;
     legacyHead?: unknown;
     publishedAt?: string;
     updatedAt?: string;
@@ -128,10 +134,23 @@ export function docHead(
     section: doc.section,
     image: doc.image,
   };
+  const description = doc.meta?.description || undefined;
+  const picked = doc.meta?.image;
   return {
     ...base,
     title: doc.meta?.title || `${doc.title} – ${SITE_NAME}`,
-    description: doc.meta?.description || undefined,
+    description,
+    ogDescription: description,
+    ...(picked &&
+      typeof picked === 'object' &&
+      picked.url && {
+        image: {
+          url: mediaURL(picked.url),
+          width: picked.width ?? 0,
+          height: picked.height ?? 0,
+          alt: picked.alt,
+        },
+      }),
   };
 }
 
