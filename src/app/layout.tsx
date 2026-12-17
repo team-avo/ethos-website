@@ -29,7 +29,6 @@ export const metadata: Metadata = {
     template: `%s | ${business.name}`,
   },
   description: business.description,
-  icons: { icon: business.logo.src, apple: business.logo.src },
   openGraph: {
     type: 'website',
     siteName: `${business.name} | ${business.tagline}`,
