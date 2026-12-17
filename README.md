@@ -63,10 +63,12 @@ npm run lint
 | Variable | Purpose |
 |---|---|
 | `GHL_SCORECARD_WEBHOOK_URL` | GoHighLevel inbound webhook for the checklist's "email me my results" form. Without it, visitors still see their results, but the lead isn't sent. |
-| `NEXT_PUBLIC_GTM_ID` | Google Tag Manager. Leave unset until go-live, then `GTM-PC8G46L8`. |
+| `NEXT_PUBLIC_GTM_ID` | Only to override the Google Tag Manager container. Vercel production builds load `GTM-PC8G46L8` by default; previews and local builds load none. |
 | `NEXT_PUBLIC_SITE_URL` | Only to override the default `https://www.ethosrecovery.com`. |
 
 ## Go-live
 
-See [SETUP-WALKTHROUGH.md](./SETUP-WALKTHROUGH.md). The site is hidden from search
-engines (`robots` in `src/app/layout.tsx` and `src/app/robots.ts`) until then.
+Done on 2026-12-17: www.ethosrecovery.com points at Vercel and the site is indexable.
+`src/app/robots.txt` is a verbatim copy of the WordPress robots.txt, and the robots
+meta tag in `src/app/layout.tsx` matches WordPress. See
+[SETUP-WALKTHROUGH.md](./SETUP-WALKTHROUGH.md) for the steps that were followed.

@@ -50,7 +50,7 @@ export function metadataFor(path: string): Metadata {
         : { ...common, type: 'website' },
     twitter: { card: 'summary_large_image', images: head.image ? [head.image.url] : [] },
     // Tag archives are noindex on the live site too, so keep this after go-live.
-    ...(head.noindex && { robots: { index: false, follow: true } }),
+    ...(head.noindex && { robots: { index: false, follow: true, 'max-image-preview': 'large' } }),
   };
 }
 
