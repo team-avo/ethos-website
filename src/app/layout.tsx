@@ -13,11 +13,13 @@ import { business } from '@/data/business';
 // Canonical origin for metadataBase (canonical tags, OpenGraph URLs). Falls back to
 // the production domain, never localhost, so an unset env var can't leak
 // `http://localhost:3000` canonicals into a deployed build. Same fallback as
-// sitemap.ts and robots.ts.
+// sitemap.ts.
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || business.url;
-// Live GTM container id. Unset on preview so preview traffic stays out of
-// analytics; set NEXT_PUBLIC_GTM_ID=GTM-PC8G46L8 at go-live (see .env.example).
-const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
+// Live GTM container id. On by default for Vercel production builds only, so
+// preview and local traffic stay out of analytics. NEXT_PUBLIC_GTM_ID overrides.
+const gtmId =
+  process.env.NEXT_PUBLIC_GTM_ID ||
+  (process.env.VERCEL_ENV === 'production' ? 'GTM-PC8G46L8' : undefined);
 
 // Pages are static; refresh them daily so the footer's copyright year stays current.
 export const revalidate = 86400;
@@ -29,7 +31,6 @@ export const metadata: Metadata = {
     template: `%s | ${business.name}`,
   },
   description: business.description,
-  icons: { icon: business.logo.src, apple: business.logo.src },
   openGraph: {
     type: 'website',
     siteName: `${business.name} | ${business.tagline}`,
@@ -40,12 +41,11 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     images: [business.heroImage.src],
   },
+  // Same robots tag as the WordPress site (indexable; tag archives opt out per page).
   robots: {
-    // Still a staging/preview environment until Khush signs off on the
-    // rebuild. Flip to true once we're ready to compete with the live
-    // WordPress site for the brand's search traffic.
-    index: false,
-    follow: false,
+    'max-image-preview': 'large',
+    'max-snippet': -1,
+    'max-video-preview': -1,
   },
 };
 

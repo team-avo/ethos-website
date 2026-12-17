@@ -21,6 +21,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // WordPress scripts vendored verbatim from the live site.
+    "public/scripts/wp/**",
   ]),
 ]);
 
