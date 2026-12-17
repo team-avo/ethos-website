@@ -14,6 +14,8 @@ import { Categories, Tags } from './cms/collections/Taxonomies';
 import { Pages } from './cms/collections/Pages';
 import { Posts } from './cms/collections/Posts';
 import { Team } from './cms/collections/Team';
+import { Activity } from './cms/collections/Activity';
+import { logGlobal, logLogin, withActivityLog } from './cms/hooks/activity';
 import { Blog } from './cms/globals/Blog';
 import { livePreview } from './cms/preview';
 import { generateDescription, generateURL } from './cms/seo';
@@ -77,6 +79,28 @@ export default buildConfig({
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
     meta: { titleSuffix: ' | Ethos Recovery CMS' },
+    // A menu and a first screen laid out like WordPress's (src/cms/admin).
+    components: { Nav: '@/cms/admin/Nav#Nav' },
+    dashboard: {
+      widgets: [
+        { slug: 'welcome', label: 'Welcome', Component: '@/cms/admin/Dashboard#Welcome' },
+        { slug: 'glance', label: 'At a Glance', Component: '@/cms/admin/Dashboard#AtAGlance' },
+        { slug: 'drafts', label: 'Drafts in progress', Component: '@/cms/admin/Dashboard#Drafts' },
+        {
+          slug: 'activity',
+          label: 'Recent activity',
+          Component: '@/cms/admin/Dashboard#RecentActivity',
+        },
+      ],
+      defaultLayout: ({ req }) => [
+        { widgetSlug: 'welcome', width: 'full' },
+        { widgetSlug: 'glance', width: 'medium' },
+        { widgetSlug: 'drafts', width: 'medium' },
+        // The log is for admins only.
+        ...(req.user?.role === 'admin' ? [{ widgetSlug: 'activity', width: 'full' } as const] : []),
+        { widgetSlug: 'collections', width: 'full' },
+      ],
+    },
     // Draft preview of pages, posts and team profiles beside the editor (src/cms/preview.ts).
     livePreview,
   },
@@ -85,8 +109,19 @@ export default buildConfig({
   // Host header for those links, by design.
   serverURL: process.env.PAYLOAD_SERVER_URL || '',
   email,
-  collections: [Pages, Posts, Categories, Tags, Team, Media, Users],
-  globals: [Blog],
+  // In WordPress's menu order (see cms/admin/Nav.tsx). Each records its changes in the
+  // activity log.
+  collections: [
+    ...[Posts, Categories, Tags, Media, Pages, Team].map(withActivityLog),
+    withActivityLog({ ...Users, hooks: { ...Users.hooks, afterLogin: [logLogin] } }),
+    Activity,
+  ],
+  globals: [
+    {
+      ...Blog,
+      hooks: { ...Blog.hooks, afterChange: [...(Blog.hooks?.afterChange ?? []), logGlobal] },
+    },
+  ],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   graphQL: { disable: true },

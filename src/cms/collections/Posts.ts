@@ -11,7 +11,7 @@ export const Posts: CollectionConfig = {
   slug: 'posts',
   admin: {
     useAsTitle: 'title',
-    group: 'Blog',
+    group: 'Posts',
     defaultColumns: ['title', 'publishedAt', '_status', 'updatedAt'],
     listSearchableFields: ['title', 'slug'],
     preview: (doc, { req }) => previewURL('posts', doc.slug, req),

@@ -11,7 +11,7 @@ export const Team: CollectionConfig = {
   labels: { singular: 'Team member', plural: 'Team' },
   admin: {
     useAsTitle: 'name',
-    group: 'Content',
+    group: 'Team',
     defaultColumns: ['name', 'role', 'order', '_status'],
     preview: (doc, { req }) => previewURL('team', doc.slug, req),
   },

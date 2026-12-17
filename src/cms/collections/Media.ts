@@ -10,7 +10,7 @@ const webp = { format: 'webp', options: { quality: 82 } } as const;
  */
 export const Media: CollectionConfig = {
   slug: 'media',
-  admin: { group: 'Content' },
+  admin: { group: 'Media' },
   access: { read: () => true, delete: adminOnly },
   fields: [
     {

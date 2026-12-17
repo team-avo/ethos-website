@@ -1,0 +1,91 @@
+/* The CMS's own touches: the WordPress-style menu and dashboard (src/cms/admin). */
+
+.ethos-nav__dashboard {
+  font-weight: 600;
+  margin-bottom: calc(var(--base) * 0.5);
+}
+
+.ethos-nav__site {
+  margin-top: calc(var(--base) * 0.5);
+}
+
+.ethos-box {
+  height: 100%;
+  padding: calc(var(--base) * 1.25);
+  border: 1px solid var(--theme-elevation-100);
+  border-radius: var(--style-radius-m);
+  background: var(--theme-elevation-0);
+
+  h2,
+  h3 {
+    margin: 0 0 calc(var(--base) * 0.75);
+  }
+
+  p {
+    margin: calc(var(--base) * 0.5) 0 0;
+  }
+
+  a {
+    color: var(--theme-success-500);
+  }
+}
+
+.ethos-welcome {
+  background: var(--theme-elevation-50);
+}
+
+.ethos-welcome__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--base) * 0.5);
+  margin-top: var(--base);
+}
+
+.ethos-box a.ethos-button {
+  display: inline-block;
+  padding: calc(var(--base) * 0.4) calc(var(--base) * 0.9);
+  border-radius: var(--style-radius-s);
+  background: var(--theme-elevation-800);
+  color: var(--theme-elevation-0);
+  text-decoration: none;
+  font-weight: 500;
+
+  &:hover {
+    background: var(--theme-elevation-1000);
+  }
+}
+
+.ethos-box a.ethos-button--quiet {
+  background: transparent;
+  color: var(--theme-elevation-800);
+  border: 1px solid var(--theme-elevation-250);
+
+  &:hover {
+    background: var(--theme-elevation-100);
+  }
+}
+
+.ethos-glance,
+.ethos-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    padding: calc(var(--base) * 0.4) 0;
+    border-bottom: 1px solid var(--theme-elevation-100);
+  }
+
+  li:last-child {
+    border-bottom: 0;
+  }
+}
+
+.ethos-glance strong {
+  font-size: 1.25em;
+  margin-right: 0.25em;
+}
+
+.ethos-muted {
+  color: var(--theme-elevation-500);
+}
