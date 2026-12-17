@@ -1,0 +1,43 @@
+import { legacyRedirects } from './redirects';
+
+/**
+ * Addresses that the website's code answers, so a page made in the CMS can't have them.
+ * When a page moves into the CMS, delete its route in app/(frontend) and its line here.
+ */
+const CODED_PAGES = [
+  'blog',
+  'contact',
+  // Standard pages, still in src/content/pages.json.
+  'after-treatment-family-guide',
+  'ebook-about-addiction',
+  'independence-readiness-checklist',
+  'outcomes',
+  'program-overview-for-professionals',
+  'sober-living-questions-checklist',
+];
+
+/** Everything below these belongs to the website or the CMS itself. */
+const SYSTEM = [
+  'admin',
+  'api',
+  'next',
+  'post',
+  'team',
+  'images',
+  'scripts',
+  'styles',
+  'wp-content',
+];
+
+/** Is this page (an address without slashes around it) already taken by the code? */
+export function isCodedPage(address: string): boolean {
+  const first = address.split('/')[0];
+  return (
+    CODED_PAGES.includes(address) || SYSTEM.includes(first) || /^blog\/page(\/|$)/.test(address)
+  );
+}
+
+/** Old WordPress addresses that are forwarded elsewhere before any page is looked up. */
+export function isRedirected(address: string): boolean {
+  return legacyRedirects.some((r) => r.source.replace(/^\/|\/$/g, '') === address);
+}

@@ -5,7 +5,7 @@ import { revalidateGlobal } from '../hooks/revalidate';
 export const Blog: GlobalConfig = {
   slug: 'blog',
   label: 'Blog settings',
-  admin: { group: 'Blog' },
+  admin: { group: 'Settings' },
   access: { read: () => true },
   hooks: { afterChange: [revalidateGlobal] },
   fields: [{ name: 'title', type: 'text', required: true, defaultValue: 'Ethos Journal' }],

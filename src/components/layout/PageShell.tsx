@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { jsonLdFor } from '@/lib/head';
 
-const CONTAINED =
+export const CONTAINED =
   'w-full max-w-container mx-auto px-4 tablet:px-6 desktop:px-8 py-6 tablet:py-10 desktop:py-16';
 
 /**

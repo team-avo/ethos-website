@@ -148,30 +148,11 @@ when the preview review is signed off.
 ### 5b. Point the site at the real domain
 Update the env var and redeploy:
 - `NEXT_PUBLIC_SITE_URL` → `https://www.ethosrecovery.com`
-- (optional, to turn analytics on) add `NEXT_PUBLIC_GTM_ID` → `GTM-PC8G46L8`
 
 ### 5c. Flip the site to indexable
-Two small code changes (then commit, push, and Vercel redeploys):
-
-1. `src/app/layout.tsx` — in `export const metadata`, change:
-   ```ts
-   robots: { index: false, follow: false },
-   ```
-   to:
-   ```ts
-   robots: { index: true, follow: true },
-   ```
-2. `src/app/robots.ts` — replace the `disallow: '/'` rule with an allow rule:
-   ```ts
-   rules: { userAgent: '*', allow: '/' },
-   ```
-   (Keep the `sitemap:` line.)
-
-```bash
-git add -A
-git commit -m "Go live: enable indexing"
-git push
-```
+Done on 2026-12-17. The robots meta tag in `src/app/layout.tsx` now matches WordPress
+(indexable), `src/app/robots.txt` is a verbatim copy of the WordPress robots.txt, and
+Vercel production builds load GTM-PC8G46L8 without any env var.
 
 ### 5d. After the domain resolves
 - Visit `https://www.ethosrecovery.com` — confirm it serves the new site over HTTPS.

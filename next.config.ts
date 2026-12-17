@@ -1,8 +1,11 @@
 import { withPayload } from "@payloadcms/next/withPayload";
 import type { NextConfig } from "next";
+import { previewDatabaseName } from "./src/cms/preview-database";
 import { legacyRedirects } from "./src/data/redirects";
 
 const nextConfig: NextConfig = {
+  // Vercel previews: which database this build belongs to, fixed for as long as it runs.
+  env: { PREVIEW_DATABASE: previewDatabaseName() ?? "" },
   // Live WordPress URLs all end in a trailing slash (pages, /post/<slug>/,
   // archives, team). Match that so links and the 91 legacy redirects line up.
   trailingSlash: true,

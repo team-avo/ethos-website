@@ -1,5 +1,6 @@
 import type { Block } from 'payload';
 import { BlocksFeature, lexicalEditor } from '@payloadcms/richtext-lexical';
+import { TripleClickFeature } from './editor/tripleClick';
 
 /**
  * Raw HTML inside an article, for the few pieces of imported WordPress content the
@@ -26,5 +27,6 @@ export const articleEditor = lexicalEditor({
   features: ({ defaultFeatures }) => [
     ...defaultFeatures,
     BlocksFeature({ blocks: [HtmlEmbedBlock] }),
+    TripleClickFeature(),
   ],
 });

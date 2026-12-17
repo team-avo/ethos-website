@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import headsData from '@/content/heads.json';
+import { isCodedPage } from '@/data/coded-pages';
+import { mediaURL } from '@/lib/images';
+import type { Media } from '@/payload-types';
 
 /**
  * <head> data per URL. Pages that aren't in the CMS yet use what was captured from the
@@ -54,7 +57,7 @@ export function headToMetadata(head: Head): Metadata {
         : { ...common, type: 'website' },
     twitter: { card: 'summary_large_image', images: head.image ? [head.image.url] : [] },
     // Tag archives are noindex on the live site too, so keep this after go-live.
-    ...(head.noindex && { robots: { index: false, follow: true } }),
+    ...(head.noindex && { robots: { index: false, follow: true, 'max-image-preview': 'large' } }),
   };
 }
 
@@ -78,7 +81,9 @@ function listingHead(path: string, archiveTitle?: string): Head | undefined {
   };
   if (!n) return first;
   const title =
-    base === '/blog/' ? first.title : first.title.replace(` – ${SITE_NAME}`, ` – Page ${n} – ${SITE_NAME}`);
+    base === '/blog/'
+      ? first.title
+      : first.title.replace(` – ${SITE_NAME}`, ` – Page ${n} – ${SITE_NAME}`);
   const url = `${ORIGIN}${path}`;
   return {
     title,
@@ -105,7 +110,11 @@ export function docHead(
   path: string,
   doc: {
     title: string;
-    meta?: { title?: string | null; description?: string | null } | null;
+    meta?: {
+      title?: string | null;
+      description?: string | null;
+      image?: number | Media | null;
+    } | null;
     legacyHead?: unknown;
     publishedAt?: string;
     updatedAt?: string;
@@ -125,10 +134,23 @@ export function docHead(
     section: doc.section,
     image: doc.image,
   };
+  const description = doc.meta?.description || undefined;
+  const picked = doc.meta?.image;
   return {
     ...base,
     title: doc.meta?.title || `${doc.title} – ${SITE_NAME}`,
-    description: doc.meta?.description || undefined,
+    description,
+    ogDescription: description,
+    ...(picked &&
+      typeof picked === 'object' &&
+      picked.url && {
+        image: {
+          url: mediaURL(picked.url),
+          width: picked.width ?? 0,
+          height: picked.height ?? 0,
+          alt: picked.alt,
+        },
+      }),
   };
 }
 
@@ -137,12 +159,15 @@ export function sitemapEntries(
   cmsDocs: { path: string; modified?: string }[],
 ): { path: string; modified?: string }[] {
   const fromCms = new Map(cmsDocs.map((d) => [d.path, d]));
-  const isCmsPath = (p: string) => /^\/(post|team)\/[^/]+\/$/.test(p) && !p.startsWith('/post/category') && !p.startsWith('/post/tag');
+  // Posts and profiles, and the pages that the website's code doesn't answer.
+  const isCmsPath = (p: string) =>
+    (/^\/(post|team)\/[^/]+\/$/.test(p) && !/^\/post\/(category|tag)\//.test(p)) ||
+    (p !== '/' && !isCodedPage(p.slice(1, -1)));
   const entries: { path: string; modified?: string }[] = [];
   for (const [path, head] of Object.entries(heads)) {
     if (head.noindex || /\/page\/\d+\/$|\/category\/general\/$/.test(path)) continue;
     if (isCmsPath(path)) {
-      // Keep the live sitemap's order; drop posts/profiles no longer published.
+      // Keep the live sitemap's order; drop items no longer published.
       const doc = fromCms.get(path);
       if (doc) entries.push(doc);
       fromCms.delete(path);
@@ -150,8 +175,7 @@ export function sitemapEntries(
     }
     entries.push({ path, modified: head.modified });
   }
-  // Posts and profiles created in the CMS.
+  // Items created in the CMS.
   entries.push(...fromCms.values());
   return entries;
 }
-

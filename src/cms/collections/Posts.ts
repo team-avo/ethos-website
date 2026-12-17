@@ -11,14 +11,16 @@ export const Posts: CollectionConfig = {
   slug: 'posts',
   admin: {
     useAsTitle: 'title',
-    group: 'Blog',
+    group: 'Posts',
     defaultColumns: ['title', 'publishedAt', '_status', 'updatedAt'],
     listSearchableFields: ['title', 'slug'],
     preview: (doc, { req }) => previewURL('posts', doc.slug, req),
   },
   access: { read: publishedOrLoggedIn, delete: adminOnly },
   hooks: { afterChange: [revalidateOnChange], afterDelete: [revalidateOnDelete] },
-  defaultSort: '-publishedAt',
+  // The second field also sorts a document's versions. Without it, restoring an old version
+  // left Publish greyed out, because Payload gives the restored copy its original date.
+  defaultSort: ['-publishedAt', '-updatedAt'],
   versions: {
     maxPerDoc: 30,
     drafts: { autosave: { interval: 1500 }, schedulePublish: true },

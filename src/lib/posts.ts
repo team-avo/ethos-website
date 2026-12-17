@@ -8,7 +8,7 @@ import { cache } from 'react';
 import type { Category, Post as PostDoc, Tag } from '@/payload-types';
 import { cms } from '@/lib/cms';
 import { docHead, type Head } from '@/lib/head';
-import { legacyImage, mediaImage } from '@/lib/images';
+import { cardImage, legacyImage, mediaFields, mediaImage } from '@/lib/images';
 import type { LiveImage } from '@/lib/pages';
 import { richTextToHTML } from '@/lib/richtext-html';
 
@@ -62,7 +62,7 @@ const loadBlog = cache(async () => {
       sort: '-publishedAt',
       pagination: false,
       depth: 1,
-      populate: { media: { url: true, alt: true } },
+      populate: { media: mediaFields },
       select: {
         title: true,
         slug: true,
@@ -84,9 +84,10 @@ const loadBlog = cache(async () => {
   const categoryById = new Map(categories.docs.map((c) => [c.id, c]));
   const cards = posts.docs.map((doc) => {
     const p = doc as PostDoc;
-    const hero = mediaImage(p.heroImage) ?? legacyImage(p.legacyHero);
     // A chosen image wins; imported posts may have their own card thumbnail.
-    const image = p.heroImage ? hero?.src : (p.legacyCardImage ?? hero?.src);
+    const image = p.heroImage
+      ? cardImage(p.heroImage)
+      : (p.legacyCardImage ?? legacyImage(p.legacyHero)?.src);
     const card: PostCard & { id: number; categoryId?: number; tagIds: number[] } = {
       id: p.id,
       categoryId: id(p.category),
@@ -110,7 +111,15 @@ const loadBlog = cache(async () => {
   };
 });
 
-const toCard = ({ slug, title, plainTitle, category, date, excerpt, image }: PostCard): PostCard => ({
+const toCard = ({
+  slug,
+  title,
+  plainTitle,
+  category,
+  date,
+  excerpt,
+  image,
+}: PostCard): PostCard => ({
   slug,
   title,
   ...(plainTitle ? { plainTitle } : {}),
@@ -129,10 +138,12 @@ export async function getPost(
   const { docs } = await payload.find({
     collection: 'posts',
     draft,
-    where: draft ? { slug: { equals: slug } } : { slug: { equals: slug }, _status: { equals: 'published' } },
+    where: draft
+      ? { slug: { equals: slug } }
+      : { slug: { equals: slug }, _status: { equals: 'published' } },
     limit: 1,
     depth: 1,
-    populate: { media: { url: true, alt: true, width: true, height: true, sizes: true } },
+    populate: { media: mediaFields },
   });
   const doc = docs[0] as PostDoc | undefined;
   if (!doc) return undefined;
@@ -162,9 +173,15 @@ export async function getPost(
       publishedAt: doc.publishedAt,
       updatedAt: doc.updatedAt,
       section: category,
-      image: typeof hero?.src === 'string' && hero.src
-        ? { url: hero.src, width: Number(hero.width ?? 0), height: Number(hero.height ?? 0), alt: doc.title }
-        : undefined,
+      image:
+        typeof hero?.src === 'string' && hero.src
+          ? {
+              url: hero.src,
+              width: Number(hero.width ?? 0),
+              height: Number(hero.height ?? 0),
+              alt: doc.title,
+            }
+          : undefined,
     }),
   };
 }

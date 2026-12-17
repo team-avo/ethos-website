@@ -6,7 +6,7 @@ export const Users: CollectionConfig = {
   slug: 'users',
   admin: {
     useAsTitle: 'email',
-    group: 'Admin',
+    group: 'Users',
     defaultColumns: ['email', 'name', 'role'],
     // Editors change their own name and password from the account page (top right).
     hidden: ({ user }) => user?.role !== 'admin',

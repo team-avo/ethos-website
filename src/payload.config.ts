@@ -11,10 +11,16 @@ import sharp from 'sharp';
 import { Users } from './cms/collections/Users';
 import { Media } from './cms/collections/Media';
 import { Categories, Tags } from './cms/collections/Taxonomies';
+import { Pages } from './cms/collections/Pages';
 import { Posts } from './cms/collections/Posts';
 import { Team } from './cms/collections/Team';
+import { Activity } from './cms/collections/Activity';
+import { logGlobal, logLogin, withActivityLog } from './cms/hooks/activity';
 import { Blog } from './cms/globals/Blog';
 import { livePreview } from './cms/preview';
+import { generateDescription, generateURL } from './cms/seo';
+import { databaseURL } from './cms/preview-database';
+import { databaseStorage } from './cms/storage/databaseStorage';
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -42,12 +48,60 @@ const email = process.env.SMTP_HOST
     })
   : undefined;
 
+/*
+  Media files: in Cloudflare R2 (S3-compatible) when the R2 env vars are set, on disk
+  otherwise (development). Vercel has no disk to keep them on, so its previews put them
+  in their database.
+*/
+const mediaStorage =
+  process.env.VERCEL && !r2Enabled
+    ? databaseStorage
+    : s3Storage({
+        enabled: r2Enabled,
+        // Same database columns with and without R2. Otherwise migrations, which are
+        // created without it, miss a column and every upload fails once R2 is on.
+        alwaysInsertFields: true,
+        collections: { media: true },
+        bucket: process.env.R2_BUCKET || '',
+        config: {
+          endpoint: process.env.R2_ENDPOINT || '',
+          region: 'auto',
+          forcePathStyle: true,
+          credentials: {
+            accessKeyId: process.env.R2_ACCESS_KEY_ID || '',
+            secretAccessKey: process.env.R2_SECRET_ACCESS_KEY || '',
+          },
+        },
+      });
+
 export default buildConfig({
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
     meta: { titleSuffix: ' | Ethos Recovery CMS' },
-    // Draft preview of posts and team profiles beside the editor (src/cms/preview.ts).
+    // A menu and a first screen laid out like WordPress's (src/cms/admin).
+    components: { Nav: '@/cms/admin/Nav#Nav' },
+    dashboard: {
+      widgets: [
+        { slug: 'welcome', label: 'Welcome', Component: '@/cms/admin/Dashboard#Welcome' },
+        { slug: 'glance', label: 'At a Glance', Component: '@/cms/admin/Dashboard#AtAGlance' },
+        { slug: 'drafts', label: 'Drafts in progress', Component: '@/cms/admin/Dashboard#Drafts' },
+        {
+          slug: 'activity',
+          label: 'Recent activity',
+          Component: '@/cms/admin/Dashboard#RecentActivity',
+        },
+      ],
+      defaultLayout: ({ req }) => [
+        { widgetSlug: 'welcome', width: 'full' },
+        { widgetSlug: 'glance', width: 'medium' },
+        { widgetSlug: 'drafts', width: 'medium' },
+        // The log is for admins only.
+        ...(req.user?.role === 'admin' ? [{ widgetSlug: 'activity', width: 'full' } as const] : []),
+        { widgetSlug: 'collections', width: 'full' },
+      ],
+    },
+    // Draft preview of pages, posts and team profiles beside the editor (src/cms/preview.ts).
     livePreview,
   },
   // Public address of this site, e.g. https://www.ethosrecovery.com. Links in emails
@@ -55,14 +109,25 @@ export default buildConfig({
   // Host header for those links, by design.
   serverURL: process.env.PAYLOAD_SERVER_URL || '',
   email,
-  collections: [Posts, Categories, Tags, Team, Media, Users],
-  globals: [Blog],
+  // In WordPress's menu order (see cms/admin/Nav.tsx). Each records its changes in the
+  // activity log.
+  collections: [
+    ...[Posts, Categories, Tags, Media, Pages, Team].map(withActivityLog),
+    withActivityLog({ ...Users, hooks: { ...Users.hooks, afterLogin: [logLogin] } }),
+    Activity,
+  ],
+  globals: [
+    {
+      ...Blog,
+      hooks: { ...Blog.hooks, afterChange: [...(Blog.hooks?.afterChange ?? []), logGlobal] },
+    },
+  ],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   graphQL: { disable: true },
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({
-    pool: { connectionString: process.env.DATABASE_URL || '' },
+    pool: { connectionString: databaseURL() },
     // Local development syncs the schema automatically; production applies the
     // committed migrations in src/cms/migrations instead.
     migrationDir: path.resolve(dirname, 'cms/migrations'),
@@ -70,26 +135,12 @@ export default buildConfig({
   sharp,
   plugins: [
     seoPlugin({
-      collections: ['posts', 'team'],
+      collections: ['pages', 'posts', 'team'],
       uploadsCollection: 'media',
       generateTitle: ({ doc }) => `${doc?.title ?? doc?.name ?? ''} | Ethos Recovery`,
-      generateDescription: ({ doc }) => doc?.excerpt ?? '',
+      generateDescription,
+      generateURL,
     }),
-    // Media files in Cloudflare R2 (S3-compatible). Off unless the R2 env vars are set,
-    // so local development stores uploads on disk.
-    s3Storage({
-      enabled: r2Enabled,
-      collections: { media: true },
-      bucket: process.env.R2_BUCKET || '',
-      config: {
-        endpoint: process.env.R2_ENDPOINT || '',
-        region: 'auto',
-        forcePathStyle: true,
-        credentials: {
-          accessKeyId: process.env.R2_ACCESS_KEY_ID || '',
-          secretAccessKey: process.env.R2_SECRET_ACCESS_KEY || '',
-        },
-      },
-    }),
+    mediaStorage,
   ],
 });

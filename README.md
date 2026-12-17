@@ -36,6 +36,8 @@ hosted on Vercel: the same design, text, URLs and behaviour.
 | Titles, descriptions, structured data     | `src/content/heads.json`                                                                               |
 | Redirects from old URLs                   | `src/data/redirects.ts`                                                                                |
 
+Pages are moving into the CMS one at a time; see [docs/PAGES.md](docs/PAGES.md).
+
 ## CMS (local development)
 
 ```bash
@@ -121,10 +123,12 @@ npm run lint
 | `PAYLOAD_SERVER_URL`                                                                        | Public address, e.g. `https://www.ethosrecovery.com`. Used for links in emails and live preview.                                                   |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME` | Email for password resets. Unset = printed to the server log.                                                                                      |
 | `GHL_SCORECARD_WEBHOOK_URL`                                                                 | GoHighLevel inbound webhook for the checklist's "email me my results" form. Without it, visitors still see their results, but the lead isn't sent. |
-| `NEXT_PUBLIC_GTM_ID`                                                                        | Google Tag Manager. Leave unset until go-live, then `GTM-PC8G46L8`.                                                                                |
+| `NEXT_PUBLIC_GTM_ID` | Only to override the Google Tag Manager container. Vercel production builds load `GTM-PC8G46L8` by default; previews and local builds load none. |
 | `NEXT_PUBLIC_SITE_URL`                                                                      | Only to override the default `https://www.ethosrecovery.com`.                                                                                      |
 
 ## Go-live
 
-See [SETUP-WALKTHROUGH.md](./SETUP-WALKTHROUGH.md). The site is hidden from search
-engines (`robots` in `src/app/layout.tsx` and `src/app/robots.ts`) until then.
+Done on 2026-12-17: www.ethosrecovery.com points at Vercel and the site is indexable.
+`src/app/robots.txt` is a verbatim copy of the WordPress robots.txt, and the robots
+meta tag in `src/app/layout.tsx` matches WordPress. See
+[SETUP-WALKTHROUGH.md](./SETUP-WALKTHROUGH.md) for the steps that were followed.

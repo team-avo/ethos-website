@@ -1,10 +1,17 @@
 import type { LivePreviewConfig, PayloadRequest } from 'payload';
 
 /** Public pages that have a draft preview, by collection. */
-const PATHS: Record<string, (slug: string) => string> = {
+export const PATHS: Record<string, (slug: string) => string> = {
   posts: (slug) => `/post/${slug}/`,
   team: (slug) => `/team/${slug}/`,
+  pages: (slug) => `/${slug}/`,
 };
+
+/**
+ * Paths the preview may open: our own articles, profiles and pages, and nothing that
+ * could lead to another site.
+ */
+export const isPreviewPath = (path: string) => /^\/([a-z0-9-]+\/)+$/.test(path);
 
 function origin(req: PayloadRequest): string {
   if (process.env.PAYLOAD_SERVER_URL) return process.env.PAYLOAD_SERVER_URL;
