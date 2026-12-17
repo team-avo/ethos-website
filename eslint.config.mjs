@@ -25,6 +25,8 @@ const eslintConfig = defineConfig([
     "src/cms/migrations/**",
     "src/payload-types.ts",
     "src/app/(payload)/admin/importMap.js",
+    // WordPress scripts vendored verbatim from the live site.
+    "public/scripts/wp/**",
   ]),
 ]);
 
