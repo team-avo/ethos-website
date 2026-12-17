@@ -221,6 +221,7 @@ export interface PhotoTextBlock {
   photo: number | Media;
   photoSide: 'left' | 'right';
   width: 'normal' | 'full';
+  photoSize: 'half' | '40' | '30';
   text: {
     root: {
       type: string;
@@ -956,6 +957,7 @@ export interface PhotoTextBlockSelect<T extends boolean = true> {
   photo?: T;
   photoSide?: T;
   width?: T;
+  photoSize?: T;
   text?: T;
   buttons?:
     | T

@@ -156,6 +156,18 @@ export const PhotoTextBlock: Block = {
             { label: 'Edge to edge', value: 'full' },
           ],
         },
+        {
+          name: 'photoSize',
+          type: 'select',
+          label: 'Photo size',
+          defaultValue: 'half',
+          required: true,
+          options: [
+            { label: 'Half', value: 'half' },
+            { label: 'Medium (40%)', value: '40' },
+            { label: 'Small (30%)', value: '30' },
+          ],
+        },
       ],
     },
     text(),

@@ -66,14 +66,20 @@ export function Banner({ section }: { section: Of<'banner'> }) {
 function PhotoText({ section }: { section: Of<'photoText'> }) {
   const right = section.photoSide === 'right';
   const full = section.width === 'full';
+  // WordPress's own media width setting: the photo's column, the text takes the rest.
+  const size = section.photoSize && section.photoSize !== 'half' ? `${section.photoSize}%` : null;
   const figure = (
     <figure className="wp-block-media-text__media">
-      <Photo media={section.photo} sizes="(max-width: 600px) 100vw, 50vw" />
+      <Photo
+        media={section.photo}
+        sizes={`(max-width: 600px) 100vw, ${size ? section.photoSize : 50}vw`}
+      />
     </figure>
   );
   return (
     <div
-      className={`wp-block-media-text${full ? ' alignfull' : ''}${right ? ' has-media-on-the-right' : ''} is-stacked-on-mobile`}
+      className={`wp-block-media-text${full ? ' alignfull' : ' desktop:n-gap-56'}${right ? ' has-media-on-the-right' : ''} is-stacked-on-mobile`}
+      style={size ? { gridTemplateColumns: right ? `auto ${size}` : `${size} auto` } : undefined}
     >
       {!right && figure}
       <div className="wp-block-media-text__content">

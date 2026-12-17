@@ -15,12 +15,30 @@ import config from '@payload-config';
 import { htmlToSections } from '../../src/cms/import/htmlToSections';
 
 /** Pages that live in the CMS now. Their route in app/(frontend) is gone. */
-const MOVED = ['the-ethos-difference'];
+const MOVED = [
+  'the-ethos-difference',
+  'interventions',
+  'pulse-tms',
+  'lifestyle-interventions',
+  'substance-abuse-support',
+  'mental-health-support',
+  'ethos-flagship-program',
+  'privacy-policy',
+  'terms-and-conditions',
+];
 
 /** WordPress had only "Image" as the description of these photos. */
 const ALT: Record<string, string> = {
   'image-opt.webp': 'Eight men posing with baseball bats in front of a chain-link fence',
   'image-1-opt.webp': 'A large group of men in front of a lake and snowy mountains',
+  'image-15.webp': 'People sitting close together in a circle, talking with their hands',
+  'image-16.png':
+    'Possible reasons to hold an intervention: excessive alcohol use, prescription drug misuse, illicit drug use, compulsive eating and compulsive gambling',
+  'image-18.png':
+    'The three main types of intervention: the Johnson Intervention, Invitational Intervention and Family Systemic Intervention',
+  'image-19.png': 'Quote: "If you choose to pursue an intervention, thorough preparation is key."',
+  'image-21.png':
+    'Quote: An intervention is most effective when held in a safe, supportive environment.',
 };
 
 const read = (file: string) => JSON.parse(readFileSync(`src/content/${file}`, 'utf8'));
@@ -46,20 +64,38 @@ if (process.env.CHECK) {
   process.exit(0);
 }
 
+const MIME: Record<string, string> = {
+  '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+};
+
+const uploaded = new Map<string, number>();
+
 async function photo(src: string): Promise<number> {
+  if (uploaded.has(src)) return uploaded.get(src)!;
   const filename = path.basename(src);
+  const ext = path.extname(filename).toLowerCase();
+  // Uploads are saved as WebP. image-3.png and image-3.jpeg are different photos, so a
+  // converted one keeps its old type in the name: image-3-png.webp.
+  const name = ext === '.webp' ? filename : `${path.basename(filename, ext)}-${ext.slice(1)}${ext}`;
+  const saved = name.replace(/\.\w+$/, '.webp');
   const { docs } = await payload.find({
     collection: 'media',
-    where: { filename: { equals: filename } },
+    where: { filename: { equals: saved } },
     limit: 1,
     depth: 0,
   });
   if (docs[0]) return docs[0].id;
+  const data = readFileSync(path.resolve('public', src.replace(/^\//, '')));
   const doc = await payload.create({
     collection: 'media',
     data: { alt: ALT[filename] ?? '' },
-    filePath: path.resolve('public', src.replace(/^\//, '')),
+    file: { data, name, mimetype: MIME[ext], size: data.length },
   });
+  uploaded.set(src, doc.id);
   return doc.id;
 }
 

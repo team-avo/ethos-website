@@ -11,23 +11,15 @@ const CODED_PAGES = [
   'a-parents-guide-to-addiction',
   'after-treatment-family-guide',
   'ebook-about-addiction',
-  'ethos-flagship-program',
   'ethos-independent-living',
   'ethos-recovery-apartments',
   'independence-readiness-checklist',
-  'interventions',
-  'lifestyle-interventions',
   'long-term-recovery-guide',
   'meet-our-team',
-  'mental-health-support',
   'outcomes',
-  'privacy-policy',
   'program-overview-for-professionals',
-  'pulse-tms',
   'sober-living-guide',
   'sober-living-questions-checklist',
-  'substance-abuse-support',
-  'terms-and-conditions',
 ];
 
 /** Everything below these belongs to the website or the CMS itself. */

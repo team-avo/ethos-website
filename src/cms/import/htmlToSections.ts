@@ -7,6 +7,12 @@ const PROSE = new Set(['P', 'H2', 'H3', 'H4', 'UL', 'OL', 'BLOCKQUOTE', 'HR']);
 
 type Sections = Page['sections'];
 
+/** WordPress's "grid-template-columns:auto 30%" -> the nearest photo size. */
+function photoSize(style: string | null): 'half' | '40' | '30' {
+  const percent = Number(style?.match(/(\d+)%/)?.[1] ?? 50);
+  return percent >= 45 ? 'half' : percent >= 35 ? '40' : '30';
+}
+
 /**
  * A WordPress page body -> page sections. Text becomes Text sections, split where
  * something else sits in between. Kinds of content it doesn't know yet are returned in
@@ -67,6 +73,7 @@ export async function htmlToSections(
         photo: await photo(media.getAttribute('src')!),
         photoSide: el.matches('.has-media-on-the-right') ? 'right' : 'left',
         width: el.matches('.alignfull') ? 'full' : 'normal',
+        photoSize: photoSize(el.getAttribute('style')),
         text: richText(content.innerHTML),
       });
     } else {
