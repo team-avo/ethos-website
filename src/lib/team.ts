@@ -3,7 +3,7 @@ import type { Team as TeamDoc } from '@/payload-types';
 import { cms } from '@/lib/cms';
 import { docHead, type Head } from '@/lib/head';
 import { legacyImage, mediaFields, mediaImage } from '@/lib/images';
-import type { TeamMember } from '@/lib/pages';
+import type { LiveImage, TeamMember } from '@/lib/pages';
 import { richTextToHTML } from '@/lib/richtext-html';
 
 /** `draft`: the latest saved version, for an editor's preview (draft mode). */
@@ -65,4 +65,29 @@ export async function teamSitemapEntries(): Promise<{ path: string; modified?: s
     const legacy = d.legacyHead as { modified?: string } | null;
     return { path: `/team/${d.slug}/`, modified: legacy?.modified ?? d.updatedAt };
   });
+}
+
+/** Published team members for the Meet Our Team list, in their Order. */
+export async function teamCards(): Promise<
+  { slug: string; name: string; summary: string; photo: LiveImage | null }[]
+> {
+  const payload = await cms();
+  const { docs } = await payload.find({
+    collection: 'team',
+    where: { _status: { equals: 'published' } },
+    sort: 'order',
+    pagination: false,
+    depth: 1,
+    populate: { media: mediaFields },
+    select: { slug: true, name: true, summary: true, photo: true, legacyPhoto: true },
+  });
+  return (docs as TeamDoc[]).map((doc) => ({
+    slug: doc.slug,
+    name: doc.name,
+    summary: doc.summary ?? '',
+    // A photo chosen in the CMS wins over the one imported from WordPress.
+    photo:
+      mediaImage(doc.photo, { alt: doc.name, sizes: '(max-width: 800px) 100vw, 800px' }) ??
+      legacyImage(doc.legacyPhoto),
+  }));
 }

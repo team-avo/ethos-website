@@ -49,34 +49,42 @@
   height: 100%;
   border: 0;
 }
+/* Galleries use WordPress's own gallery styles; this is the gap WordPress set per page. */
 .page-gallery {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  --wp--style--unstable-gallery-gap: 0.5em;
   gap: 0.5em;
 }
-.page-gallery img {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  aspect-ratio: 1;
-  object-fit: cover;
+.page-gallery-zoom img {
+  cursor: zoom-in;
 }
-@media (min-width: 600px) {
-  .page-gallery {
-    grid-template-columns: repeat(var(--gallery-columns), minmax(0, 1fr));
-  }
+.page-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1rem;
+  background: rgb(255 255 255 / 0.96);
+  cursor: zoom-out;
 }
-.page-questions > * + * {
-  margin-top: 1.5rem;
+.page-lightbox img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
 }
-.page-box {
-  margin-block: 2rem;
-}
-.page-box > :first-child {
-  margin-top: 0;
-}
-.page-box > :last-child {
-  margin-bottom: 0;
+.page-lightbox-close {
+  position: absolute;
+  top: 1rem;
+  right: 1.25rem;
+  font-size: 2rem;
+  line-height: 1;
+  color: #000;
+  background: none;
+  border: 0;
+  cursor: pointer;
 }
 .wp-block-button__link.is-filled {
   background-color: var(--color-highlight) !important;

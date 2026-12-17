@@ -5,6 +5,7 @@ import { DraftPreview } from '@/components/cms/DraftPreview';
 import { CONTAINED, PageShell } from '@/components/layout/PageShell';
 import { allCmsPageAddresses, getCmsPage } from '@/lib/cms-pages';
 import { headToMetadata } from '@/lib/head';
+import { mediaImage } from '@/lib/images';
 
 /*
   Every address no other route answers: a page made in the CMS, or a 404. Pages
@@ -37,12 +38,19 @@ export default async function CmsPage({ params }: PageProps<'/[...path]'>) {
   // A draft can still be without sections.
   const sections = page.sections ?? [];
   const banner = sections[0]?.blockType === 'banner' ? sections[0] : null;
+  // Same as the theme's featured image (components/templates/StandardPage.tsx).
+  const featured = mediaImage(page.featuredPhoto, {
+    className: 'w-full h-[400px] object-cover rounded-3xl wp-post-image',
+    sizes: '(max-width: 1200px) 100vw, 1200px',
+    fetchPriority: 'high',
+  });
 
   return (
     <PageShell page={address} jsonLd={head.jsonLd} fullWidth={Boolean(banner)}>
       {banner && <Banner section={banner} />}
       <article data-label="page/page" className={banner ? CONTAINED : undefined}>
         {!banner && <h1>{page.title}</h1>}
+        {!banner && featured && <img {...featured} alt={featured.alt ?? ''} />}
         <div className={`prose max-w-none${banner ? '' : ' mt-12'}`}>
           <PageSections sections={banner ? sections.slice(1) : sections} />
         </div>

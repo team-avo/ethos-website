@@ -8,17 +8,11 @@ const CODED_PAGES = [
   'blog',
   'contact',
   // Standard pages, still in src/content/pages.json.
-  'a-parents-guide-to-addiction',
   'after-treatment-family-guide',
   'ebook-about-addiction',
-  'ethos-independent-living',
-  'ethos-recovery-apartments',
   'independence-readiness-checklist',
-  'long-term-recovery-guide',
-  'meet-our-team',
   'outcomes',
   'program-overview-for-professionals',
-  'sober-living-guide',
   'sober-living-questions-checklist',
 ];
 

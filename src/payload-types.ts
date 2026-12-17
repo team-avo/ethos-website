@@ -360,11 +360,17 @@ export interface Page {
     | BoxBlock
     | ButtonsBlock
     | BannerBlock
+    | TeamListBlock
+    | SpaceBlock
   )[];
   /**
    * What comes after the site's name, e.g. "our-approach". Filled in from the title if left empty. Changing it on a published page breaks existing links.
    */
   slug: string;
+  /**
+   * Optional. Shown wide under the page title, like WordPress's featured image. Not shown when the page starts with a Banner.
+   */
+  featuredPhoto?: (number | null) | Media;
   /**
    * Social-share and structured data from WordPress. The SEO title and description take priority.
    */
@@ -456,6 +462,10 @@ export interface PhotoTextBlock {
 export interface PhotoBlock {
   photo: number | Media;
   caption?: string | null;
+  /**
+   * A photo narrower than the page sits here.
+   */
+  align: 'center' | 'left';
   id?: string | null;
   blockName?: string | null;
   blockType: 'photo';
@@ -467,6 +477,9 @@ export interface PhotoBlock {
 export interface GalleryBlock {
   photos: (number | Media)[];
   columns: number;
+  width: 'normal' | 'full';
+  shape: 'original' | 'square' | 'landscape';
+  zoom?: boolean | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'gallery';
@@ -622,6 +635,25 @@ export interface BannerBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TeamListBlock".
+ */
+export interface TeamListBlock {
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'teamList';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SpaceBlock".
+ */
+export interface SpaceBlock {
+  height: '32' | '64' | '100';
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'space';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "team".
  */
 export interface Team {
@@ -632,6 +664,10 @@ export interface Team {
    */
   credentials?: string | null;
   role?: string | null;
+  /**
+   * A sentence or two, shown under the name on Meet Our Team.
+   */
+  summary?: string | null;
   photo?: (number | null) | Media;
   bio?: {
     root: {
@@ -1098,8 +1134,11 @@ export interface PagesSelect<T extends boolean = true> {
         box?: T | BoxBlockSelect<T>;
         buttons?: T | ButtonsBlockSelect<T>;
         banner?: T | BannerBlockSelect<T>;
+        teamList?: T | TeamListBlockSelect<T>;
+        space?: T | SpaceBlockSelect<T>;
       };
   slug?: T;
+  featuredPhoto?: T;
   legacyHead?: T;
   meta?:
     | T
@@ -1149,6 +1188,7 @@ export interface PhotoTextBlockSelect<T extends boolean = true> {
 export interface PhotoBlockSelect<T extends boolean = true> {
   photo?: T;
   caption?: T;
+  align?: T;
   id?: T;
   blockName?: T;
 }
@@ -1159,6 +1199,9 @@ export interface PhotoBlockSelect<T extends boolean = true> {
 export interface GalleryBlockSelect<T extends boolean = true> {
   photos?: T;
   columns?: T;
+  width?: T;
+  shape?: T;
+  zoom?: T;
   id?: T;
   blockName?: T;
 }
@@ -1259,12 +1302,30 @@ export interface BannerBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TeamListBlock_select".
+ */
+export interface TeamListBlockSelect<T extends boolean = true> {
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SpaceBlock_select".
+ */
+export interface SpaceBlockSelect<T extends boolean = true> {
+  height?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "team_select".
  */
 export interface TeamSelect<T extends boolean = true> {
   name?: T;
   credentials?: T;
   role?: T;
+  summary?: T;
   photo?: T;
   bio?: T;
   slug?: T;

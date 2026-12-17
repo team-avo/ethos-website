@@ -29,6 +29,7 @@ import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea
 import { MetaImageComponent as MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { FixedToolbarFeatureClient as FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { TeamListNote as TeamListNote_ea2b318e06f76f486bcb45e09af71274 } from '@/cms/admin/TeamListNote'
 import { Nav as Nav_3ace9fb8548bec0f51208a64e92f84e9 } from '@/cms/admin/Nav'
 import { Welcome as Welcome_839f21d74c53bd369ba6e79e86a262de } from '@/cms/admin/Dashboard'
 import { AtAGlance as AtAGlance_839f21d74c53bd369ba6e79e86a262de } from '@/cms/admin/Dashboard'
@@ -70,6 +71,7 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#MetaImageComponent": MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/richtext-lexical/client#FixedToolbarFeatureClient": FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@/cms/admin/TeamListNote#TeamListNote": TeamListNote_ea2b318e06f76f486bcb45e09af71274,
   "@/cms/admin/Nav#Nav": Nav_3ace9fb8548bec0f51208a64e92f84e9,
   "@/cms/admin/Dashboard#Welcome": Welcome_839f21d74c53bd369ba6e79e86a262de,
   "@/cms/admin/Dashboard#AtAGlance": AtAGlance_839f21d74c53bd369ba6e79e86a262de,

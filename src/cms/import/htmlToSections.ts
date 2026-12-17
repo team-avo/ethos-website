@@ -22,7 +22,7 @@ export async function htmlToSections(
   html: string,
   editor: SanitizedServerEditorConfig,
   /** Finds or uploads the photo; returns its id in the CMS. */
-  photo: (src: string) => Promise<number>,
+  photo: (src: string, alt?: string | null) => Promise<number>,
 ): Promise<{ sections: Sections; unknown: string[] }> {
   const body = new JSDOM(`<!doctype html><body>${html}</body>`).window.document.body;
   const sections: Sections = [];
@@ -70,12 +70,104 @@ export async function htmlToSections(
       sections.push({
         blockType: 'photoText',
         blockName: nameOf(content.innerHTML),
-        photo: await photo(media.getAttribute('src')!),
+        photo: await photo(media.getAttribute('src')!, media.getAttribute('alt')),
         photoSide: el.matches('.has-media-on-the-right') ? 'right' : 'left',
         width: el.matches('.alignfull') ? 'full' : 'normal',
         photoSize: photoSize(el.getAttribute('style')),
         text: richText(content.innerHTML),
       });
+    } else if (
+      el.matches('.wp-block-details') ||
+      (el.matches('.wp-block-group') && el.querySelector(':scope > details'))
+    ) {
+      // Collapsible questions: <details><summary>Question</summary>answer</details>
+      const items = el.matches('details')
+        ? [el]
+        : Array.from(el.querySelectorAll(':scope > details'));
+      const rest = Array.from(el.children).filter((c) => !items.includes(c));
+      if (rest.length)
+        unknown.push(`beside questions: ${rest.map((c) => c.className || c.tagName).join(', ')}`);
+      sections.push({
+        blockType: 'questions',
+        blockName: items[0].querySelector('summary')!.textContent!.trim(),
+        items: items.map((item) => {
+          const answer = item.cloneNode(true) as Element;
+          answer.querySelector('summary')!.remove();
+          const inner = answer.querySelector(':scope > .wp-block-group') ?? answer;
+          return {
+            question: item.querySelector('summary')!.textContent!.trim(),
+            answer: richText(inner.innerHTML),
+          };
+        }),
+      });
+    } else if (el.matches('figure.wp-block-image') && el.querySelector('img')) {
+      const img = el.querySelector('img')!;
+      sections.push({
+        blockType: 'photo',
+        blockName: img.getAttribute('src')!.split('/').pop(),
+        photo: await photo(img.getAttribute('src')!, img.getAttribute('alt')),
+        caption: el.querySelector('figcaption')?.textContent?.trim() || undefined,
+        align: el.matches('.aligncenter') ? 'center' : 'left',
+      });
+    } else if (el.matches('.lm-download')) {
+      // The live site's download box: heading, text, buttons, small print.
+      const small = el.querySelector(':scope > p.text-sm');
+      const text = Array.from(el.children)
+        .filter((c) => PROSE.has(c.tagName) && c.tagName !== 'H2' && c !== small)
+        .map((c) => c.outerHTML)
+        .join('');
+      sections.push({
+        blockType: 'box',
+        blockName: el.querySelector('h2')!.textContent!.trim(),
+        heading: el.querySelector('h2')!.textContent!.trim(),
+        text: text ? richText(text) : undefined,
+        buttons: Array.from(el.querySelectorAll('a')).map((a) => ({
+          label: a.textContent!.trim(),
+          url: a.getAttribute('href')!,
+          style: a.matches('.bg-highlight') ? ('filled' as const) : ('outline' as const),
+        })),
+        smallPrint: small?.textContent?.trim() || undefined,
+      });
+    } else if (el.matches('figure.wp-block-gallery')) {
+      const columns = Number(el.className.match(/columns-(\d)/)?.[1] ?? 3);
+      const photos: number[] = [];
+      for (const img of Array.from(el.querySelectorAll('img'))) {
+        photos.push(await photo(img.getAttribute('src')!, img.getAttribute('alt')));
+      }
+      sections.push({
+        blockType: 'gallery',
+        blockName: `${photos.length} photos`,
+        photos,
+        columns: Math.min(5, Math.max(2, columns)),
+        width: el.matches('.alignfull') ? 'full' : 'normal',
+        shape: /aspect-ratio:\s*4\/3/.test(el.querySelector('img')?.getAttribute('style') ?? '')
+          ? 'landscape'
+          : /aspect-ratio:\s*1(\/1)?\b/.test(el.querySelector('img')?.getAttribute('style') ?? '')
+            ? 'square'
+            : 'original',
+        zoom: !!el.querySelector('.wp-lightbox-container'),
+      });
+    } else if (el.matches('.wp-block-query') && el.querySelector('.team_member')) {
+      sections.push({ blockType: 'teamList', blockName: 'Team members' });
+    } else if (el.matches('.wp-block-buttons')) {
+      sections.push({
+        blockType: 'buttons',
+        blockName: 'Buttons',
+        buttons: Array.from(el.querySelectorAll('a')).map((a) => ({
+          label: a.textContent!.trim(),
+          url: a.getAttribute('href')!,
+          style: 'outline' as const,
+        })),
+      });
+    } else if (el.matches('.wp-block-spacer')) {
+      const px = Number(el.getAttribute('style')?.match(/height:\s*(\d+)px/)?.[1] ?? 64);
+      sections.push({
+        blockType: 'space',
+        blockName: 'Blank space',
+        height: px < 48 ? '32' : px < 82 ? '64' : '100',
+      });
+    } else if (el.tagName === 'SCRIPT') {
+      // The tracking script the site now adds itself.
     } else {
       unknown.push(el.className || el.tagName.toLowerCase());
     }

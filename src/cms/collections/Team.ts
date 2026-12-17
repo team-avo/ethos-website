@@ -29,6 +29,11 @@ export const Team: CollectionConfig = {
       admin: { description: 'Shown after the name, e.g. ", CADC-III, CCMI-M".' },
     },
     { name: 'role', type: 'text' },
+    {
+      name: 'summary',
+      type: 'textarea',
+      admin: { description: 'A sentence or two, shown under the name on Meet Our Team.' },
+    },
     { name: 'photo', type: 'upload', relationTo: 'media' },
     { name: 'bio', type: 'richText' },
     slugField('name'),

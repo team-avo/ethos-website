@@ -3,6 +3,7 @@ import * as migration_20261213_094555_user_roles from './20261213_094555_user_ro
 import * as migration_20261213_193016_media_storage from './20261213_193016_media_storage';
 import * as migration_20261214_083416_pages from './20261214_083416_pages';
 import * as migration_20261217_122845_activity_log_photo_size from './20261217_122845_activity_log_photo_size';
+import * as migration_20261217_124132_more_page_sections from './20261217_124132_more_page_sections';
 
 export const migrations = [
   {
@@ -29,5 +30,10 @@ export const migrations = [
     up: migration_20261217_122845_activity_log_photo_size.up,
     down: migration_20261217_122845_activity_log_photo_size.down,
     name: '20261217_122845_activity_log_photo_size',
+  },
+  {
+    up: migration_20261217_124132_more_page_sections.up,
+    down: migration_20261217_124132_more_page_sections.down,
+    name: '20261217_124132_more_page_sections',
   },
 ];

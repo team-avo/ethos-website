@@ -214,7 +214,27 @@ export const PhotoBlock: Block = {
   slug: 'photo',
   interfaceName: 'PhotoBlock',
   labels: { singular: 'Photo', plural: 'Photos' },
-  fields: [photo(), { name: 'caption', type: 'text' }],
+  fields: [
+    photo(),
+    {
+      type: 'row',
+      fields: [
+        { name: 'caption', type: 'text' },
+        {
+          name: 'align',
+          type: 'select',
+          label: 'Position',
+          defaultValue: 'center',
+          required: true,
+          admin: { description: 'A photo narrower than the page sits here.' },
+          options: [
+            { label: 'Centre', value: 'center' },
+            { label: 'Left', value: 'left' },
+          ],
+        },
+      ],
+    },
+  ],
 };
 
 export const GalleryBlock: Block = {
@@ -238,6 +258,58 @@ export const GalleryBlock: Block = {
       required: true,
       min: 2,
       max: 5,
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'width',
+          type: 'select',
+          defaultValue: 'normal',
+          required: true,
+          options: [
+            { label: 'Same as the text', value: 'normal' },
+            { label: 'Edge to edge', value: 'full' },
+          ],
+        },
+        {
+          name: 'shape',
+          type: 'select',
+          label: 'Photo shape',
+          defaultValue: 'original',
+          required: true,
+          options: [
+            { label: 'As uploaded', value: 'original' },
+            { label: 'Square', value: 'square' },
+            { label: 'Landscape (4:3)', value: 'landscape' },
+          ],
+        },
+      ],
+    },
+    {
+      name: 'zoom',
+      type: 'checkbox',
+      label: 'Show a photo large when clicked',
+      defaultValue: true,
+    },
+  ],
+};
+
+export const SpaceBlock: Block = {
+  slug: 'space',
+  interfaceName: 'SpaceBlock',
+  labels: { singular: 'Blank space', plural: 'Blank spaces' },
+  fields: [
+    {
+      name: 'height',
+      type: 'select',
+      defaultValue: '64',
+      required: true,
+      options: [
+        { label: 'Small', value: '32' },
+        { label: 'Medium', value: '64' },
+        { label: 'Large', value: '100' },
+      ],
     },
   ],
 };
@@ -301,6 +373,21 @@ export const ButtonsBlock: Block = {
   fields: [{ ...buttons, minRows: 1, required: true } as Field],
 };
 
+export const TeamListBlock: Block = {
+  slug: 'teamList',
+  interfaceName: 'TeamListBlock',
+  labels: { singular: 'Team members list', plural: 'Team members lists' },
+  fields: [
+    {
+      name: 'note',
+      type: 'ui',
+      admin: {
+        components: { Field: '@/cms/admin/TeamListNote#TeamListNote' },
+      },
+    },
+  ],
+};
+
 /** In the order editors see them when they add a section. */
 export const pageBlocks: Block[] = [
   TextBlock,
@@ -313,4 +400,6 @@ export const pageBlocks: Block[] = [
   BoxBlock,
   ButtonsBlock,
   BannerBlock,
+  TeamListBlock,
+  SpaceBlock,
 ];

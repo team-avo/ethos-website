@@ -69,6 +69,18 @@ export const Pages: CollectionConfig = {
           'What comes after the site\'s name, e.g. "our-approach". Filled in from the title if left empty. Changing it on a published page breaks existing links.',
       },
     },
+    {
+      name: 'featuredPhoto',
+      type: 'upload',
+      relationTo: 'media',
+      label: 'Featured photo',
+      filterOptions: { mimeType: { contains: 'image' } },
+      admin: {
+        position: 'sidebar',
+        description:
+          "Optional. Shown wide under the page title, like WordPress's featured image. Not shown when the page starts with a Banner.",
+      },
+    },
     legacyGroup([
       {
         name: 'legacyHead',
