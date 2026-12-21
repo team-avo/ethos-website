@@ -21,6 +21,8 @@ export type PostCard = {
 
 export type Post = {
   title: string;
+  /** Slug from src/data/authors.ts; DEFAULT_AUTHOR when absent. */
+  author?: string;
   date: string;
   hero: LiveImage | null;
   html: string;

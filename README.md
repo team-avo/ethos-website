@@ -27,6 +27,7 @@ hosted on Vercel: the same design, text, URLs and behaviour.
 | Contact, 404 | `src/app/contact/page.tsx`, `src/app/not-found.tsx` |
 | All other pages | `src/content/pages.json`, rendered by `src/components/templates/StandardPage.tsx` |
 | Articles | `src/content/posts-full.json` (text), `posts-index.json` (cards), `src/app/post/[slug]/`; contents list built from the headings by `src/lib/toc.ts` |
+| Blog authors | `src/data/authors.ts`, pages in `src/app/author/[slug]/`; set `author` on a post in `posts-full.json` |
 | Blog, category and tag lists | `src/content/listings.json` (order of posts), `src/components/templates/ListingPage.tsx` |
 | Team profiles | `src/content/team.json` (`linkedin` is optional), `src/app/team/[slug]/` |
 | Titles, descriptions, structured data | `src/content/heads.json` |

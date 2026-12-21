@@ -1,8 +1,10 @@
 import { notFound } from 'next/navigation';
+import { AuthorBox } from '@/components/blog/AuthorBox';
 import { Byline } from '@/components/blog/Byline';
 import { RelatedPosts } from '@/components/blog/RelatedPosts';
 import { TableOfContents } from '@/components/blog/TableOfContents';
 import { PageShell } from '@/components/layout/PageShell';
+import { authorOf } from '@/lib/authors';
 import { metadataFor } from '@/lib/head';
 import { allSlugs, getPost } from '@/lib/posts';
 import { withToc } from '@/lib/toc';
@@ -23,6 +25,7 @@ export default async function PostPage({ params }: PageProps<'/post/[slug]'>) {
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) notFound();
+  const author = authorOf(slug);
   const { html, toc } = withToc(post.html);
 
   return (
@@ -35,10 +38,11 @@ export default async function PostPage({ params }: PageProps<'/post/[slug]'>) {
       <article className={toc.length ? 'post-layout' : undefined}>
         <hgroup>
           <h1 className="mt-6">{post.title}</h1>
-          <Byline date={post.date} className="mt-4" />
+          <Byline author={author} date={post.date} className="mt-4" link />
         </hgroup>
         {toc.length > 0 && <TableOfContents entries={toc} />}
         <div className="prose mt-12" dangerouslySetInnerHTML={{ __html: html }} />
+        <AuthorBox author={author} />
       </article>
       <RelatedPosts slugs={post.relatedGrid} />
     </PageShell>
