@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { LinkedInIcon } from '@/components/icons';
 import { PageShell } from '@/components/layout/PageShell';
 import { metadataFor } from '@/lib/head';
 import { team } from '@/lib/pages';
@@ -33,6 +34,18 @@ export default async function TeamMemberPage({ params }: PageProps<'/team/[slug]
           </div>
           {member.role && <p className="text-neutral-400 text-lg">{member.role}</p>}
         </hgroup>
+        {member.linkedin && (
+          <a
+            href={member.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${member.name} on LinkedIn (opens in a new tab)`}
+            className="team-linkedin mt-4 font-semibold text-highlight"
+          >
+            <LinkedInIcon className="w-4 h-4" />
+            LinkedIn
+          </a>
+        )}
         <div className="prose max-w-none mt-12" dangerouslySetInnerHTML={{ __html: member.html }} />
       </article>
     </PageShell>

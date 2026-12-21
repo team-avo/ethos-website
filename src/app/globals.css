@@ -35,3 +35,64 @@
 .page-shell {
   display: contents;
 }
+
+/* Article with a table of contents: above the text, beside it from 1024px. */
+.post-toc {
+  margin-top: 2.5rem;
+}
+.post-toc ol {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.post-toc a {
+  display: block;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--color-white);
+  transition: color 300ms;
+}
+.post-toc a:hover,
+.post-toc a:focus-visible {
+  color: var(--color-highlight);
+}
+@media (min-width: 1024px) {
+  /* The theme caps the article itself; here the cap moves to the text column. */
+  [data-post-type='post'] .post-layout {
+    max-width: none;
+    display: grid;
+    grid-template-columns: minmax(0, var(--ethos-max-width-content)) 18rem;
+    grid-template-rows: auto 1fr;
+    column-gap: 4rem;
+  }
+  .post-layout > * {
+    grid-column: 1;
+  }
+  .post-layout > .post-toc {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: start;
+    position: sticky;
+    top: calc(var(--ethos-height-header) + 1.5rem);
+    max-height: calc(100vh - var(--ethos-height-header) - 3rem);
+    margin-top: 1.5rem;
+    overflow-y: auto;
+  }
+}
+
+/* Jump targets stop below the fixed header. */
+.prose :is(h2, h3)[id] {
+  scroll-margin-top: calc(var(--ethos-height-header) + 1.5rem);
+}
+
+.team-linkedin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: color 300ms;
+}
+.team-linkedin:hover,
+.team-linkedin:focus-visible {
+  color: var(--color-white);
+}

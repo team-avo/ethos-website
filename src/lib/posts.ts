@@ -25,8 +25,6 @@ export type Post = {
   hero: LiveImage | null;
   html: string;
   css: string;
-  /** The live site shows different related posts beside the text and below it. */
-  relatedSidebar: string[];
   relatedGrid: string[];
 };
 

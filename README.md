@@ -26,9 +26,9 @@ hosted on Vercel: the same design, text, URLs and behaviour.
 | Phone, address, map | `src/data/business.ts` |
 | Contact, 404 | `src/app/contact/page.tsx`, `src/app/not-found.tsx` |
 | All other pages | `src/content/pages.json`, rendered by `src/components/templates/StandardPage.tsx` |
-| Articles | `src/content/posts-full.json` (text), `posts-index.json` (cards), `src/app/post/[slug]/` |
+| Articles | `src/content/posts-full.json` (text), `posts-index.json` (cards), `src/app/post/[slug]/`; contents list built from the headings by `src/lib/toc.ts` |
 | Blog, category and tag lists | `src/content/listings.json` (order of posts), `src/components/templates/ListingPage.tsx` |
-| Team profiles | `src/content/team.json`, `src/app/team/[slug]/` |
+| Team profiles | `src/content/team.json` (`linkedin` is optional), `src/app/team/[slug]/` |
 | Titles, descriptions, structured data | `src/content/heads.json` |
 | Redirects from old URLs | `src/data/redirects.ts` |
 
