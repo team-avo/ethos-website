@@ -21,12 +21,12 @@ export type PostCard = {
 
 export type Post = {
   title: string;
+  /** Slug from src/data/authors.ts; DEFAULT_AUTHOR when absent. */
+  author?: string;
   date: string;
   hero: LiveImage | null;
   html: string;
   css: string;
-  /** The live site shows different related posts beside the text and below it. */
-  relatedSidebar: string[];
   relatedGrid: string[];
 };
 

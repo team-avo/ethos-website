@@ -16,17 +16,18 @@ export const primaryNav: Array<NavLink | NavGroup> = [
   {
     label: 'Recovery Community',
     items: [
-      { label: 'Meet Our Team', href: '/meet-our-team/' },
       { label: 'Ethos Recovery Apartments', href: '/ethos-recovery-apartments/' },
       { label: 'Transitional Living', href: '/ethos-independent-living/' },
+      { label: 'Mental Health Support', href: '/mental-health-support/' },
+      { label: 'Substance Abuse Support', href: '/substance-abuse-support/' },
     ],
   },
   {
-    label: 'Flagship Program',
+    label: 'About',
     items: [
+      { label: 'Meet the Team', href: '/meet-our-team/' },
+      { label: 'Our Approach', href: '/ethos-flagship-program/' },
       { label: 'The Ethos Difference', href: '/the-ethos-difference/' },
-      { label: 'Mental Health Support', href: '/mental-health-support/' },
-      { label: 'Substance Abuse Support', href: '/substance-abuse-support/' },
       { label: 'Outcomes', href: '/outcomes/' },
     ],
   },

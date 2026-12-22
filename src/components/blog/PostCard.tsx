@@ -1,4 +1,5 @@
 import { Byline } from '@/components/blog/Byline';
+import { authorOf } from '@/lib/authors';
 import type { PostCard as PostCardData } from '@/lib/posts';
 
 /** Port of the live theme's card/post. */
@@ -19,7 +20,7 @@ export function PostCard({ post, plain = false }: { post: PostCardData; plain?: 
             {post.category}
           </p>
           <h2 className="text-xl font-bold text-white mt-3 leading-snug">{title}</h2>
-          <Byline date={post.date} className="mt-3" />
+          <Byline author={authorOf(post.slug)} date={post.date} className="mt-3" />
           <p className="text-muted mt-4 text-base line-clamp-3">{post.excerpt}</p>
           <div className="mt-auto">
             <p className="text-sm font-semibold text-white group-hover:text-hover group-focus:text-hover mt-6 transition-colors duration-500 ease-in-out">

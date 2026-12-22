@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { PageShell } from '@/components/layout/PageShell';
+import { LinkedInLink } from '@/components/LinkedInLink';
 import { metadataFor } from '@/lib/head';
 import { team } from '@/lib/pages';
 
@@ -33,6 +34,7 @@ export default async function TeamMemberPage({ params }: PageProps<'/team/[slug]
           </div>
           {member.role && <p className="text-neutral-400 text-lg">{member.role}</p>}
         </hgroup>
+        {member.linkedin && <LinkedInLink name={member.name} href={member.linkedin} />}
         <div className="prose max-w-none mt-12" dangerouslySetInnerHTML={{ __html: member.html }} />
       </article>
     </PageShell>

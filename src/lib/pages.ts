@@ -22,6 +22,7 @@ export type TeamMember = {
   credentials: string;
   role: string;
   photo: LiveImage;
+  linkedin?: string;
   html: string;
   css: string;
 };
