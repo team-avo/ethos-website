@@ -14,12 +14,6 @@ export const programs: readonly Program[] = [
       'Our mid-level structured living community in Culver City, blending independence with essential recovery services like drug testing, service coordination, and support.',
     href: '/ethos-recovery-apartments/',
   },
-  {
-    title: 'Ethos Recovery Transitional Living',
-    description:
-      'For men ready for more autonomy, this community-based residence in West Adams supports long-term recovery with private rooms and a sober, supportive environment.',
-    href: '/ethos-independent-living/',
-  },
 ];
 
 export type Feature = {
@@ -42,6 +36,6 @@ export const features: readonly Feature[] = [
   {
     icon: 'residences',
     title: 'Recovery Residences',
-    body: 'Ethos Recovery provides three levels of support: Ethos Recovery Community, Ethos Recovery Apartments, and Ethos Recovery Transitional Living, each offering structure and community to support your recovery.',
+    body: 'Ethos Recovery provides two levels of support: Ethos Recovery Community and Ethos Recovery Apartments, each offering structure and community to support your recovery.',
   },
 ];
