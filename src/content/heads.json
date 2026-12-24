@@ -3955,15 +3955,15 @@
 "jsonLd": "{\"@context\": \"https://schema.org\", \"@graph\": [{\"@type\": \"LocalBusiness\", \"@id\": \"https://www.ethosrecovery.com/#organization\", \"name\": \"Ethos Recovery\", \"url\": \"https://www.ethosrecovery.com/\", \"logo\": {\"@type\": \"ImageObject\", \"url\": \"https://www.ethosrecovery.com/wp-content/uploads/2026/02/ethos_logo.png\"}}, {\"@type\": \"BreadcrumbList\", \"@id\": \"https://www.ethosrecovery.com/after-treatment-family-guide/#breadcrumb\", \"itemListElement\": [{\"@type\": \"ListItem\", \"position\": 1, \"name\": \"Home\", \"item\": \"https://www.ethosrecovery.com/\"}, {\"@type\": \"ListItem\", \"position\": 2, \"name\": \"After Treatment: A Family Planning Guide for the First 90 Days\", \"item\": \"https://www.ethosrecovery.com/after-treatment-family-guide/\"}]}]}"
 },
 "/sober-living-questions-checklist/": {
-"title": "Questions to Ask Before Choosing a Sober Living Home | Ethos Recovery",
-"description": "A checklist for families comparing sober living options. Bring these questions to every call and every tour.",
+"title": "30 Questions to Ask a Sober Living Home | Ethos Recovery",
+"description": "Compare sober living homes with 30 practical questions about safety, staffing, fees and daily life. Use the free worksheet or download a printable copy.",
 "ogType": "article",
-"ogDescription": "A checklist for families comparing sober living options. Bring these questions to every call and every tour.",
+"ogDescription": "Compare sober living homes with 30 practical questions about safety, staffing, fees and daily life. Use the free worksheet or download a printable copy.",
 "ogUrl": "https://www.ethosrecovery.com/sober-living-questions-checklist/",
 "published": "2026-11-19T00:04:32-08:00",
-"modified": "2026-11-19T01:47:00-08:00",
+"modified": "2026-12-23T22:53:52-08:00",
 "canonical": "https://www.ethosrecovery.com/sober-living-questions-checklist/",
-"jsonLd": "{\"@context\": \"https://schema.org\", \"@graph\": [{\"@type\": \"LocalBusiness\", \"@id\": \"https://www.ethosrecovery.com/#organization\", \"name\": \"Ethos Recovery\", \"url\": \"https://www.ethosrecovery.com/\", \"logo\": {\"@type\": \"ImageObject\", \"url\": \"https://www.ethosrecovery.com/wp-content/uploads/2026/02/ethos_logo.png\"}}, {\"@type\": \"BreadcrumbList\", \"@id\": \"https://www.ethosrecovery.com/sober-living-questions-checklist/#breadcrumb\", \"itemListElement\": [{\"@type\": \"ListItem\", \"position\": 1, \"name\": \"Home\", \"item\": \"https://www.ethosrecovery.com/\"}, {\"@type\": \"ListItem\", \"position\": 2, \"name\": \"Questions to Ask Before Choosing a Sober Living Home\", \"item\": \"https://www.ethosrecovery.com/sober-living-questions-checklist/\"}]}]}"
+"jsonLd": "{\"@context\": \"https://schema.org\", \"@graph\": [{\"@type\": \"LocalBusiness\", \"@id\": \"https://www.ethosrecovery.com/#organization\", \"name\": \"Ethos Recovery\", \"url\": \"https://www.ethosrecovery.com/\", \"logo\": {\"@type\": \"ImageObject\", \"url\": \"https://www.ethosrecovery.com/wp-content/uploads/2026/02/ethos_logo.png\"}}, {\"@type\": \"BreadcrumbList\", \"@id\": \"https://www.ethosrecovery.com/sober-living-questions-checklist/#breadcrumb\", \"itemListElement\": [{\"@type\": \"ListItem\", \"position\": 1, \"name\": \"Home\", \"item\": \"https://www.ethosrecovery.com/\"}, {\"@type\": \"ListItem\", \"position\": 2, \"name\": \"Questions to ask a sober living home before you commit\", \"item\": \"https://www.ethosrecovery.com/sober-living-questions-checklist/\"}]}]}"
 },
 "/terms-and-conditions/": {
 "title": "Terms and Conditions – Ethos Recovery | Sober Living Community in Los Angeles",
