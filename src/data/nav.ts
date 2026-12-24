@@ -17,7 +17,6 @@ export const primaryNav: Array<NavLink | NavGroup> = [
     label: 'Recovery Community',
     items: [
       { label: 'Ethos Recovery Apartments', href: '/ethos-recovery-apartments/' },
-      { label: 'Transitional Living', href: '/ethos-independent-living/' },
       { label: 'Mental Health Support', href: '/mental-health-support/' },
       { label: 'Substance Abuse Support', href: '/substance-abuse-support/' },
     ],
@@ -63,7 +62,6 @@ export const footerColumns = [
       { label: 'Meet Our Team', href: '/meet-our-team/' },
       { label: 'Ethos Flagship Program', href: '/ethos-flagship-program/' },
       { label: 'Ethos Recovery Apartments', href: '/ethos-recovery-apartments/' },
-      { label: 'Transitional Living', href: '/ethos-independent-living/' },
       { label: 'Outcomes', href: '/outcomes/' },
     ],
   },

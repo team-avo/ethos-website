@@ -8,7 +8,7 @@ export const business = {
   legalName: 'Ethos Recovery, LLC',
   tagline: 'Sober Living Community in Los Angeles',
   description:
-    'Structured sober living for men in Los Angeles. Three levels of support, from our Flagship Program to recovery apartments in Culver City.',
+    'Structured sober living for men in Los Angeles. Two levels of support, from our Flagship Program to recovery apartments in Culver City.',
   url: 'https://www.ethosrecovery.com',
   phone: {
     display: '(323) 942-9996',
