@@ -3933,15 +3933,15 @@
 "jsonLd": "{\"@context\": \"https://schema.org\", \"@graph\": [{\"@type\": \"LocalBusiness\", \"@id\": \"https://www.ethosrecovery.com/#organization\", \"name\": \"Ethos Recovery\", \"url\": \"https://www.ethosrecovery.com/\", \"logo\": {\"@type\": \"ImageObject\", \"url\": \"https://www.ethosrecovery.com/wp-content/uploads/2026/02/ethos_logo.png\"}}, {\"@type\": \"BreadcrumbList\", \"@id\": \"https://www.ethosrecovery.com/program-overview-for-professionals/#breadcrumb\", \"itemListElement\": [{\"@type\": \"ListItem\", \"position\": 1, \"name\": \"Home\", \"item\": \"https://www.ethosrecovery.com/\"}, {\"@type\": \"ListItem\", \"position\": 2, \"name\": \"Program Overview for Referral Professionals\", \"item\": \"https://www.ethosrecovery.com/program-overview-for-professionals/\"}]}]}"
 },
 "/independence-readiness-checklist/": {
-"title": "Is More Independence the Right Next Step? A Readiness Checklist | Ethos Recovery",
-"description": "A readiness checklist for men in recovery, and the families supporting them. Reflection questions only: no score, no test.",
+"title": "Ready to Leave Sober Living? A Checklist | Ethos Recovery",
+"description": "Thinking about leaving sober living or moving to less structure? Use 14 reflection prompts and a practical move-on worksheet. Free, with no readiness score.",
 "ogType": "article",
-"ogDescription": "A readiness checklist for men in recovery, and the families supporting them. Reflection questions only: no score, no test.",
+"ogDescription": "Thinking about leaving sober living or moving to less structure? Use 14 reflection prompts and a practical move-on worksheet. Free, with no readiness score.",
 "ogUrl": "https://www.ethosrecovery.com/independence-readiness-checklist/",
 "published": "2026-11-19T00:05:12-08:00",
-"modified": "2026-11-19T04:04:35-08:00",
+"modified": "2026-12-23T22:53:53-08:00",
 "canonical": "https://www.ethosrecovery.com/independence-readiness-checklist/",
-"jsonLd": "{\"@context\": \"https://schema.org\", \"@graph\": [{\"@type\": \"LocalBusiness\", \"@id\": \"https://www.ethosrecovery.com/#organization\", \"name\": \"Ethos Recovery\", \"url\": \"https://www.ethosrecovery.com/\", \"logo\": {\"@type\": \"ImageObject\", \"url\": \"https://www.ethosrecovery.com/wp-content/uploads/2026/02/ethos_logo.png\"}}, {\"@type\": \"BreadcrumbList\", \"@id\": \"https://www.ethosrecovery.com/independence-readiness-checklist/#breadcrumb\", \"itemListElement\": [{\"@type\": \"ListItem\", \"position\": 1, \"name\": \"Home\", \"item\": \"https://www.ethosrecovery.com/\"}, {\"@type\": \"ListItem\", \"position\": 2, \"name\": \"Is More Independence the Right Next Step?\", \"item\": \"https://www.ethosrecovery.com/independence-readiness-checklist/\"}]}]}"
+"jsonLd": "{\"@context\": \"https://schema.org\", \"@graph\": [{\"@type\": \"LocalBusiness\", \"@id\": \"https://www.ethosrecovery.com/#organization\", \"name\": \"Ethos Recovery\", \"url\": \"https://www.ethosrecovery.com/\", \"logo\": {\"@type\": \"ImageObject\", \"url\": \"https://www.ethosrecovery.com/wp-content/uploads/2026/02/ethos_logo.png\"}}, {\"@type\": \"BreadcrumbList\", \"@id\": \"https://www.ethosrecovery.com/independence-readiness-checklist/#breadcrumb\", \"itemListElement\": [{\"@type\": \"ListItem\", \"position\": 1, \"name\": \"Home\", \"item\": \"https://www.ethosrecovery.com/\"}, {\"@type\": \"ListItem\", \"position\": 2, \"name\": \"Ready to leave sober living? Start with this conversation\", \"item\": \"https://www.ethosrecovery.com/independence-readiness-checklist/\"}]}]}"
 },
 "/after-treatment-family-guide/": {
 "title": "After Treatment: A Family Planning Guide for the First 90 Days | Ethos Recovery",
