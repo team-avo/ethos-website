@@ -3944,15 +3944,15 @@
 "jsonLd": "{\"@context\": \"https://schema.org\", \"@graph\": [{\"@type\": \"LocalBusiness\", \"@id\": \"https://www.ethosrecovery.com/#organization\", \"name\": \"Ethos Recovery\", \"url\": \"https://www.ethosrecovery.com/\", \"logo\": {\"@type\": \"ImageObject\", \"url\": \"https://www.ethosrecovery.com/wp-content/uploads/2026/02/ethos_logo.png\"}}, {\"@type\": \"BreadcrumbList\", \"@id\": \"https://www.ethosrecovery.com/independence-readiness-checklist/#breadcrumb\", \"itemListElement\": [{\"@type\": \"ListItem\", \"position\": 1, \"name\": \"Home\", \"item\": \"https://www.ethosrecovery.com/\"}, {\"@type\": \"ListItem\", \"position\": 2, \"name\": \"Is More Independence the Right Next Step?\", \"item\": \"https://www.ethosrecovery.com/independence-readiness-checklist/\"}]}]}"
 },
 "/after-treatment-family-guide/": {
-"title": "After Treatment: A Family Planning Guide for the First 90 Days | Ethos Recovery",
-"description": "What to plan before discharge, and what to expect in the months that follow. A planning guide for families of men leaving treatment.",
+"title": "First 90 Days After Rehab: A Family Plan | Ethos Recovery",
+"description": "Plan life after rehab with a practical family worksheet for housing, appointments, routines, money and check-ins. Free 90-day planner from Ethos Recovery.",
 "ogType": "article",
-"ogDescription": "What to plan before discharge, and what to expect in the months that follow. A planning guide for families of men leaving treatment.",
+"ogDescription": "Plan life after rehab with a practical family worksheet for housing, appointments, routines, money and check-ins. Free 90-day planner from Ethos Recovery.",
 "ogUrl": "https://www.ethosrecovery.com/after-treatment-family-guide/",
 "published": "2026-11-19T00:04:55-08:00",
-"modified": "2026-11-19T04:03:25-08:00",
+"modified": "2026-12-23T22:53:53-08:00",
 "canonical": "https://www.ethosrecovery.com/after-treatment-family-guide/",
-"jsonLd": "{\"@context\": \"https://schema.org\", \"@graph\": [{\"@type\": \"LocalBusiness\", \"@id\": \"https://www.ethosrecovery.com/#organization\", \"name\": \"Ethos Recovery\", \"url\": \"https://www.ethosrecovery.com/\", \"logo\": {\"@type\": \"ImageObject\", \"url\": \"https://www.ethosrecovery.com/wp-content/uploads/2026/02/ethos_logo.png\"}}, {\"@type\": \"BreadcrumbList\", \"@id\": \"https://www.ethosrecovery.com/after-treatment-family-guide/#breadcrumb\", \"itemListElement\": [{\"@type\": \"ListItem\", \"position\": 1, \"name\": \"Home\", \"item\": \"https://www.ethosrecovery.com/\"}, {\"@type\": \"ListItem\", \"position\": 2, \"name\": \"After Treatment: A Family Planning Guide for the First 90 Days\", \"item\": \"https://www.ethosrecovery.com/after-treatment-family-guide/\"}]}]}"
+"jsonLd": "{\"@context\": \"https://schema.org\", \"@graph\": [{\"@type\": \"LocalBusiness\", \"@id\": \"https://www.ethosrecovery.com/#organization\", \"name\": \"Ethos Recovery\", \"url\": \"https://www.ethosrecovery.com/\", \"logo\": {\"@type\": \"ImageObject\", \"url\": \"https://www.ethosrecovery.com/wp-content/uploads/2026/02/ethos_logo.png\"}}, {\"@type\": \"BreadcrumbList\", \"@id\": \"https://www.ethosrecovery.com/after-treatment-family-guide/#breadcrumb\", \"itemListElement\": [{\"@type\": \"ListItem\", \"position\": 1, \"name\": \"Home\", \"item\": \"https://www.ethosrecovery.com/\"}, {\"@type\": \"ListItem\", \"position\": 2, \"name\": \"The first 90 days after rehab: a plan your family can use\", \"item\": \"https://www.ethosrecovery.com/after-treatment-family-guide/\"}]}]}"
 },
 "/sober-living-questions-checklist/": {
 "title": "Questions to Ask Before Choosing a Sober Living Home | Ethos Recovery",
