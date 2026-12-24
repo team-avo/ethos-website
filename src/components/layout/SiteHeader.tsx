@@ -35,7 +35,7 @@ export function SiteHeader() {
             <span aria-hidden="true">
               <EbookIcon className="size-5" />
             </span>
-            <span>Download our FREE eBook</span>
+            <span>Download our FREE quick-start pack</span>
           </a>
         </div>
 
