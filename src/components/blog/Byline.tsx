@@ -7,11 +7,14 @@ export function Byline({
   date,
   className,
   link = false,
+  dateLabel,
 }: {
   author: Author;
   date: string;
   className: string;
   link?: boolean;
+  /** Shown before the date, e.g. "Last updated:". */
+  dateLabel?: string;
 }) {
   return (
     <address
@@ -29,7 +32,10 @@ export function Byline({
         )}
       </span>
       <span aria-hidden="true">·</span>
-      <time dateTime={date}>{formatDate(date)}</time>
+      <span>
+        {dateLabel && `${dateLabel} `}
+        <time dateTime={date}>{formatDate(date)}</time>
+      </span>
     </address>
   );
 }
