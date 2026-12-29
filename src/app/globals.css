@@ -136,3 +136,18 @@
     gap: 2.5rem;
   }
 }
+
+/* Homepage programs: with only two cards in the three-column row, centre them at their
+   usual width instead of leaving the third slot empty. Six half-columns, each card spans
+   two, the first starts at the second. */
+@media (min-width: 1024px) {
+  [data-label='front-page/programs'] .grid:has(> :nth-child(2):last-child) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  [data-label='front-page/programs'] .grid:has(> :nth-child(2):last-child) > * {
+    grid-column: span 2;
+  }
+  [data-label='front-page/programs'] .grid:has(> :nth-child(2):last-child) > :first-child {
+    grid-column: 2 / span 2;
+  }
+}

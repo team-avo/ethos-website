@@ -9,6 +9,12 @@ const nextConfig: NextConfig = {
     return [
       // 91 legacy redirects ported from the WordPress Redirection plugin.
       ...legacyRedirects,
+      // Transitional Living was retired at the client's request (Dec 2026).
+      {
+        source: "/ethos-independent-living/",
+        destination: "/ethos-recovery-apartments/",
+        permanent: true,
+      },
       // WordPress sends /page/1/ to the listing itself.
       { source: "/blog/page/1/", destination: "/blog/", permanent: true },
       {

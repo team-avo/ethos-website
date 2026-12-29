@@ -4145,23 +4145,6 @@
 "canonical": "https://www.ethosrecovery.com/ethos-flagship-program/",
 "jsonLd": "{\"@context\": \"https://schema.org\", \"@graph\": [{\"@type\": \"LocalBusiness\", \"@id\": \"https://www.ethosrecovery.com/#organization\", \"name\": \"Ethos Recovery\", \"url\": \"https://www.ethosrecovery.com/\", \"logo\": {\"@type\": \"ImageObject\", \"url\": \"https://www.ethosrecovery.com/wp-content/uploads/2026/02/ethos_logo.png\"}}, {\"@type\": \"BreadcrumbList\", \"@id\": \"https://www.ethosrecovery.com/ethos-flagship-program/#breadcrumb\", \"itemListElement\": [{\"@type\": \"ListItem\", \"position\": 1, \"name\": \"Home\", \"item\": \"https://www.ethosrecovery.com/\"}, {\"@type\": \"ListItem\", \"position\": 2, \"name\": \"Ethos Flagship Program\", \"item\": \"https://www.ethosrecovery.com/ethos-flagship-program/\"}]}, {\"@type\": \"Service\", \"@id\": \"https://www.ethosrecovery.com/ethos-flagship-program/#service\", \"name\": \"Ethos Flagship Program\", \"serviceType\": \"Structured sober living\", \"description\": \"The most structured level of support at Ethos Recovery: a non-clinical, community-based sober living program for men built around 12-step involvement, daily routines, peer accountability and the R.I.S.E. UP model.\", \"url\": \"https://www.ethosrecovery.com/ethos-flagship-program/\", \"areaServed\": {\"@type\": \"Place\", \"name\": \"Los Angeles, CA\"}, \"provider\": {\"@id\": \"https://www.ethosrecovery.com/#organization\"}}]}"
 },
-"/ethos-independent-living/": {
-"title": "Transitional Living for Men in West Adams, LA | Ethos Recovery",
-"description": "Ethos Transitional Living in West Adams gives men in recovery private rooms and more autonomy, while staying part of a sober, supportive community.",
-"ogType": "article",
-"ogDescription": "Ethos Transitional Living in West Adams gives men in recovery private rooms and more autonomy, while staying part of a sober, supportive community.",
-"ogUrl": "https://www.ethosrecovery.com/ethos-independent-living/",
-"image": {
-"url": "https://www.ethosrecovery.com/wp-content/uploads/2026/01/6844a266d33a94867656103e_GradHouse_Finals-04.avif",
-"width": 1200,
-"height": 1200,
-"alt": "6844a266d33a94867656103e_GradHouse_Finals-04"
-},
-"published": "2026-01-02T19:35:35-08:00",
-"modified": "2026-11-19T00:07:01-08:00",
-"canonical": "https://www.ethosrecovery.com/ethos-independent-living/",
-"jsonLd": "{\"@context\": \"https://schema.org\", \"@graph\": [{\"@type\": \"LocalBusiness\", \"@id\": \"https://www.ethosrecovery.com/#organization\", \"name\": \"Ethos Recovery\", \"url\": \"https://www.ethosrecovery.com/\", \"logo\": {\"@type\": \"ImageObject\", \"url\": \"https://www.ethosrecovery.com/wp-content/uploads/2026/02/ethos_logo.png\"}}, {\"@type\": \"BreadcrumbList\", \"@id\": \"https://www.ethosrecovery.com/ethos-independent-living/#breadcrumb\", \"itemListElement\": [{\"@type\": \"ListItem\", \"position\": 1, \"name\": \"Home\", \"item\": \"https://www.ethosrecovery.com/\"}, {\"@type\": \"ListItem\", \"position\": 2, \"name\": \"Ethos Recovery Transitional Living for Men in West Adams\", \"item\": \"https://www.ethosrecovery.com/ethos-independent-living/\"}]}, {\"@type\": \"Service\", \"@id\": \"https://www.ethosrecovery.com/ethos-independent-living/#service\", \"name\": \"Ethos Recovery Transitional Living\", \"serviceType\": \"Transitional sober living\", \"description\": \"The most independent level of support at Ethos Recovery: a private, community-based sober residence in West Adams for men ready for more autonomy.\", \"url\": \"https://www.ethosrecovery.com/ethos-independent-living/\", \"areaServed\": {\"@type\": \"Place\", \"name\": \"West Adams, Los Angeles, CA\"}, \"provider\": {\"@id\": \"https://www.ethosrecovery.com/#organization\"}}]}"
-},
 "/ethos-recovery-apartments/": {
 "title": "Ethos Recovery Apartments: Supportive Living in the Heart of Los Angeles – Ethos Recovery | Sober Living Community in Los Angeles",
 "description": "Nestled in the vibrant and culturally rich Culver City, just 4 miles from the iconic shores of Venice Beach, Ethos Recovery Apartments offer an unparalleled sup",
