@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { oldUrlRedirects } from "./src/data/old-url-redirects";
 import { legacyRedirects } from "./src/data/redirects";
 
 const nextConfig: NextConfig = {
@@ -22,6 +23,8 @@ const nextConfig: NextConfig = {
         destination: "/post/:kind/:slug/",
         permanent: true,
       },
+      // Old site URLs that returned 404 after the move.
+      ...oldUrlRedirects,
     ];
   },
   async rewrites() {
