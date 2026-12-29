@@ -13,6 +13,13 @@ export type StandardPage = {
   html: string;
   css: string;
   lightbox?: { overlay: string; data: string };
+  /** Resources guides: shows the author, last updated date and table of contents. */
+  guide?: {
+    /** Slug from src/data/authors.ts. */
+    author: string;
+    /** YYYY-MM-DD; change it only when the content changes. */
+    updated: string;
+  };
 };
 
 export type TeamMember = {

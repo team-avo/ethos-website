@@ -1,5 +1,10 @@
+import { AuthorBox } from '@/components/blog/AuthorBox';
+import { Byline } from '@/components/blog/Byline';
+import { TableOfContents } from '@/components/blog/TableOfContents';
 import { PageShell } from '@/components/layout/PageShell';
-import { getPage, type PageSlug } from '@/lib/pages';
+import { getAuthor } from '@/lib/authors';
+import { getPage, type PageSlug, type StandardPage as Page } from '@/lib/pages';
+import { withToc } from '@/lib/toc';
 
 /**
  * Port of the live theme's lib/structure/page: title, optional featured photo, then
@@ -19,10 +24,42 @@ export function StandardPage({ slug }: { slug: PageSlug }) {
     >
       <article data-label="page/page">
         <h1>{page.title}</h1>
-        {page.thumb && <img {...page.thumb} alt={page.thumb.alt ?? ''} />}
-        <div className="prose max-w-none mt-12" dangerouslySetInnerHTML={{ __html: page.html }} />
+        {page.guide ? (
+          <GuideBody html={page.html} {...page.guide} />
+        ) : (
+          <>
+            {page.thumb && <img {...page.thumb} alt={page.thumb.alt ?? ''} />}
+            <Body html={page.html} />
+          </>
+        )}
       </article>
     </PageShell>
+  );
+}
+
+function Body({ html }: { html: string }) {
+  return <div className="prose max-w-none mt-12" dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+/** Resources guides: byline under the title, contents after the introduction, author box last. */
+function GuideBody({
+  html: source,
+  author: slug,
+  updated,
+}: { html: string } & NonNullable<Page['guide']>) {
+  const author = getAuthor(slug);
+  if (!author) throw new Error(`Unknown guide author: ${slug}`);
+  const { html, toc } = withToc(source);
+  // The introduction is everything before the first h2.
+  const split = Math.max(0, html.search(/<h2[\s>]/));
+  return (
+    <>
+      <Byline author={author} date={updated} dateLabel="Last updated:" className="mt-4" link />
+      <Body html={html.slice(0, split)} />
+      {toc.length > 0 && <TableOfContents entries={toc} />}
+      <Body html={html.slice(split)} />
+      <AuthorBox author={author} />
+    </>
   );
 }
 
