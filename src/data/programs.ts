@@ -11,7 +11,7 @@ export const programs: readonly Program[] = [
   {
     title: 'Ethos Recovery Apartments',
     description:
-      'Our mid-level structured living community in Culver City, blending independence with essential recovery services like drug testing, service coordination, and support.',
+      'The next step after our Flagship Program: a structured living community in Culver City, blending independence with essential recovery services like drug testing, service coordination, and support.',
     href: '/ethos-recovery-apartments/',
   },
 ];
